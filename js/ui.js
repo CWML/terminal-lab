@@ -100,12 +100,16 @@
 
   function run(line) {
     echo(line);
+    var before = engine.state.level;
     var res = engine.exec(line);
     if (res.clear) log.textContent = "";
     res.chunks.forEach(function (c) { print(c.text, c.kind); });
     render();
     save();
     scrollDown();
+    if (engine.state.level > before && TL.celebrate) {
+      TL.celebrate({ level: before + 1, total: engine.levels.length, title: engine.levels[before].title, finished: engine.state.finished });
+    }
   }
 
   function welcome() {
