@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Terminal Lab: learn the command line with research data</title>
+  <meta name="description" content="A free browser game that teaches basic terminal commands by checking a made-up biomedical dataset. No install needed.">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip" href="#cmd">Skip to the terminal</a>
+
+  <header class="site">
+    <div class="wrap">
+      <p class="eyebrow">Cushing/Whitney Medical Library</p>
+      <h1>Terminal Lab</h1>
+      <p class="tagline">Learn the command line by checking a research dataset. No install and no experience needed.</p>
+    </div>
+  </header>
+
+  <main class="wrap layout">
+    <section class="mission" aria-labelledby="level-title">
+      <p class="level-count" id="level-count"></p>
+      <h2 id="level-title"></h2>
+      <div id="story" class="story"></div>
+
+      <div class="task" id="task-box">
+        <h3>Your task</h3>
+        <div id="task"></div>
+        <p id="how" class="how"></p>
+      </div>
+
+      <div class="hint-area" id="hint-area">
+        <button id="hint-btn" type="button" class="btn">Show a hint</button>
+        <ol id="hints" class="hints" aria-label="Hints"></ol>
+      </div>
+
+      <details class="drawer">
+        <summary>All levels</summary>
+        <ol id="progress" class="progress"></ol>
+      </details>
+
+      <details class="drawer">
+        <summary>My cheat sheet</summary>
+        <p class="muted" id="cheat-empty">Commands you learn will collect here.</p>
+        <dl id="cheat" class="cheat"></dl>
+      </details>
+
+      <button id="reset-btn" type="button" class="btn quiet">Start over</button>
+    </section>
+
+    <section class="terminal" aria-label="Terminal">
+      <div class="term-bar" aria-hidden="true">
+        <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+        <span class="term-title">student@lab: bash</span>
+      </div>
+      <div class="term-scroll" id="term-scroll">
+        <div id="log" class="log" role="log" aria-live="polite" aria-label="Terminal output"></div>
+        <form id="cmd-form" class="cmd-line" autocomplete="off">
+          <label for="cmd" id="prompt" class="prompt"></label>
+          <input id="cmd" name="cmd" type="text" autocomplete="off" autocapitalize="off"
+                 autocorrect="off" spellcheck="false" aria-describedby="term-help">
+        </form>
+      </div>
+      <p id="term-help" class="term-help">
+        <kbd>Enter</kbd> runs a command. <kbd>Tab</kbd> finishes file names.
+        <kbd>↑</kbd> brings back your last command. To move focus out of the terminal, press <kbd>Esc</kbd> and then <kbd>Tab</kbd>.
+      </p>
+    </section>
+  </main>
+
+  <footer class="wrap site-footer">
+    <p>All data in this game is made up. Your progress is saved in this browser only.</p>
+  </footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/shell.js"></script>
+  <script src="js/levels.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/ui.js"></script>
+</body>
+</html>

@@ -1,0 +1,184 @@
+// The page: connects the terminal box and the mission panel to the engine,
+// and saves progress in this browser's localStorage.
+(function () {
+  "use strict";
+  var TL = globalThis.TL;
+  var KEY = "terminal-lab-v1";
+  var $ = function (id) { return document.getElementById(id); };
+  var log = $("log"), input = $("cmd"), scroller = $("term-scroll");
+
+  function loadSave() { try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; } }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(engine.snapshot())); } catch (e) { /* private mode: play without saving */ } }
+
+  var engine = new TL.Engine(loadSave());
+
+  // Text with `backticks` becomes text with <code> spans. Built from text nodes, never innerHTML.
+  function rich(el, text) {
+    text.split("`").forEach(function (part, i) {
+      if (!part) return;
+      if (i % 2) { var c = document.createElement("code"); c.textContent = part; el.appendChild(c); }
+      else el.appendChild(document.createTextNode(part));
+    });
+    return el;
+  }
+  function paragraphs(el, text) {
+    el.textContent = "";
+    text.split("\n\n").forEach(function (p) { el.appendChild(rich(document.createElement("p"), p)); });
+  }
+  function make(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined) e.textContent = text;
+    return e;
+  }
+
+  function print(text, kind) {
+    var line = make("div", "line " + kind);
+    if (kind === "out" || kind === "err") line.textContent = text; else rich(line, text);
+    log.appendChild(line);
+  }
+  function echo(cmd) {
+    var line = make("div", "line cmd");
+    line.appendChild(make("span", "prompt", engine.shell.prompt() + " "));
+    line.appendChild(document.createTextNode(cmd));
+    log.appendChild(line);
+  }
+  function scrollDown() { scroller.scrollTop = scroller.scrollHeight; }
+
+  function render() {
+    var lvl = engine.current(), n = engine.state.level, total = engine.levels.length;
+    $("prompt").textContent = engine.shell.prompt();
+    if (!lvl) {
+      $("level-count").textContent = "All " + total + " levels done";
+      $("level-title").textContent = "You did it!";
+      paragraphs($("story"), TL.FINALE);
+      $("task-box").hidden = true;
+      $("hint-area").hidden = true;
+    } else {
+      $("level-count").textContent = "Level " + (n + 1) + " of " + total;
+      $("level-title").textContent = lvl.title;
+      paragraphs($("story"), lvl.story);
+      $("task-box").hidden = false;
+      $("hint-area").hidden = false;
+      paragraphs($("task"), lvl.task);
+      $("how").textContent = "";
+      rich($("how"), engine.howToSubmit(lvl));
+      var shown = engine.hintsShown(lvl), hints = $("hints"), btn = $("hint-btn");
+      hints.textContent = "";
+      lvl.hints.slice(0, shown).forEach(function (h) { hints.appendChild(rich(make("li"), h)); });
+      btn.disabled = shown >= lvl.hints.length;
+      btn.textContent = shown >= lvl.hints.length ? "No more hints" : shown ? "Show the next hint" : "Show a hint";
+    }
+    var prog = $("progress");
+    prog.textContent = "";
+    engine.levels.forEach(function (l, i) {
+      var li = make("li", i < n ? "done" : i === n ? "current" : "", l.title);
+      if (i < n) li.appendChild(make("span", "sr-only", " (done)"));
+      if (i === n && lvl) { li.setAttribute("aria-current", "step"); }
+      prog.appendChild(li);
+    });
+    var cheat = $("cheat");
+    cheat.textContent = "";
+    engine.learned().forEach(function (l) {
+      l.learned.forEach(function (pair) {
+        cheat.appendChild(make("dt")).appendChild(make("code", "", pair[0]));
+        cheat.appendChild(make("dd", "", pair[1]));
+      });
+    });
+    $("cheat-empty").hidden = cheat.children.length > 0;
+  }
+
+  function run(line) {
+    echo(line);
+    var res = engine.exec(line);
+    if (res.clear) log.textContent = "";
+    res.chunks.forEach(function (c) { print(c.text, c.kind); });
+    render();
+    save();
+    scrollDown();
+  }
+
+  function welcome() {
+    log.textContent = "";
+    if (engine.resumed && engine.current()) {
+      print("Welcome back! Your progress was saved. You're on level " + (engine.state.level + 1) + ": " + engine.current().title + ".", "game");
+    } else if (engine.resumed) {
+      print("Welcome back! You've finished every level. Press Start over to play again.", "game");
+    } else {
+      print("Welcome to Terminal Lab. Your task is in the panel. Type commands on the line below and press Enter. Type `help` any time for a list of commands.", "game");
+    }
+    render();
+  }
+
+  // ------------------------------------------------------------ keyboard
+  var histPos = null, draft = "", escaped = false;
+  $("cmd-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var line = input.value;
+    input.value = "";
+    histPos = null;
+    run(line);
+  });
+  input.addEventListener("keydown", function (e) {
+    var hist = engine.shell.history;
+    if (e.key === "Escape") { escaped = true; return; }
+    if (e.key === "Tab") {
+      if (escaped || e.shiftKey) { escaped = false; return; } // let keyboard users leave the terminal
+      e.preventDefault();
+      var res = engine.shell.complete(input.value);
+      if (res.options.length) { echo(input.value); print(res.options.join("  "), "out"); scrollDown(); }
+      input.value = res.line;
+      return;
+    }
+    escaped = false;
+    if (e.key === "ArrowUp" && hist.length) {
+      e.preventDefault();
+      if (histPos === null) { draft = input.value; histPos = hist.length; }
+      histPos = Math.max(0, histPos - 1);
+      input.value = hist[histPos];
+    } else if (e.key === "ArrowDown" && histPos !== null) {
+      e.preventDefault();
+      histPos++;
+      if (histPos >= hist.length) { histPos = null; input.value = draft; } else input.value = hist[histPos];
+    } else if (e.ctrlKey && e.key === "c" && !window.getSelection().toString()) {
+      e.preventDefault();
+      echo(input.value + "^C");
+      input.value = "";
+      scrollDown();
+    } else if (e.ctrlKey && e.key === "l") {
+      e.preventDefault();
+      log.textContent = "";
+    }
+  });
+  // Clicking anywhere in the terminal puts the cursor on the command line (unless selecting text).
+  scroller.addEventListener("click", function () {
+    if (!window.getSelection().toString()) input.focus();
+  });
+
+  // ------------------------------------------------------------- buttons
+  $("hint-btn").addEventListener("click", function () { run("hint"); input.focus(); });
+
+  var resetArmed = null;
+  $("reset-btn").addEventListener("click", function () {
+    var btn = $("reset-btn");
+    if (!resetArmed) {
+      btn.textContent = "Click again to erase your progress";
+      btn.classList.add("danger");
+      resetArmed = setTimeout(function () {
+        resetArmed = null; btn.textContent = "Start over"; btn.classList.remove("danger");
+      }, 5000);
+      return;
+    }
+    clearTimeout(resetArmed);
+    resetArmed = null;
+    btn.textContent = "Start over";
+    btn.classList.remove("danger");
+    try { localStorage.removeItem(KEY); } catch (e) { /* ignore */ }
+    engine.reset();
+    welcome();
+    input.focus();
+  });
+
+  welcome();
+  input.focus();
+})();

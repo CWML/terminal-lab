@@ -1,0 +1,8 @@
+{
+  "name": "terminal-lab",
+  "private": true,
+  "description": "Browser game teaching basic terminal commands with a made-up biomedical dataset",
+  "scripts": {
+    "test": "node --test tests/game.test.js"
+  }
+}
