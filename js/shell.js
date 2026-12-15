@@ -679,8 +679,27 @@
     var tip = null, lower = name.toLowerCase();
     if (/^cd\.\.?\/?$/.test(name)) tip = "Put a space between the command and the folder: `cd ..`";
     else if (lower !== name && (C[lower] || this.extra[lower])) tip = "Commands are case-sensitive. Try `" + lower + "`.";
+    else if (this.nearMiss(name)) tip = "Did you mean `" + this.nearMiss(name) + "`?";
     else if (this.onUnknown) tip = this.onUnknown(name);
     if (tip) chunks.push({ text: tip, kind: "tip" });
+  };
+
+  // A known command one typo away (a letter added, missing, changed or swapped), if any.
+  Shell.prototype.nearMiss = function (name) {
+    if (name.length < 2 || /^\d+$/.test(name)) return null;
+    var names = Object.keys(C).concat(Object.keys(this.extra));
+    function oneOff(a, b) {
+      if (Math.abs(a.length - b.length) > 1 || a === b) return false;
+      var i = 0;
+      while (i < a.length && a[i] === b[i]) i++;
+      if (a.length === b.length) {
+        return a.slice(i + 1) === b.slice(i + 1) ||
+          (a[i] === b[i + 1] && a[i + 1] === b[i] && a.slice(i + 2) === b.slice(i + 2));
+      }
+      return a.length > b.length ? a.slice(i + 1) === b.slice(i) : a.slice(i) === b.slice(i + 1);
+    }
+    for (var k = 0; k < names.length; k++) if (oneOff(name, names[k])) return names[k];
+    return null;
   };
 
   // Tab completion of command names (first word) and file paths.

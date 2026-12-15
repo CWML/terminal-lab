@@ -106,6 +106,10 @@ test("shell matches GNU output formats and errors", () => {
   assert.match(out(g, "foo"), /^bash: foo: command not found/);
   assert.match(out(g, "LS"), /case-sensitive/);
   assert.match(out(g, "cd.."), /space/);
+  assert.match(out(g, "lss"), /Did you mean `ls`/);
+  assert.match(out(g, "gerp"), /Did you mean `grep`/);
+  assert.match(out(g, "hed"), /Did you mean `head`/);
+  assert.doesNotMatch(out(g, "xyz"), /Did you mean/);
   assert.match(out(g, `tr ',' '\\n' ${S}`), /extra operand/);
   assert.match(out(g, "cat"), /waiting for input/);
   assert.match(out(g, "awk"), /real command/);

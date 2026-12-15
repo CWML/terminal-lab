@@ -8,6 +8,7 @@
   <meta name="description" content="A free browser game that teaches basic terminal commands by checking a made-up biomedical dataset. No install needed.">
   <link rel="stylesheet" href="css/cwml.css">
   <link rel="stylesheet" href="css/style.css">
+  <script src="js/theme.js"></script>
 </head>
 <body>
   <a class="cwml-skip-link" href="#main">Skip to content</a>
@@ -20,6 +21,9 @@
           <a href="./">Terminal Lab</a>
         </p>
       </div>
+      <button id="theme-btn" type="button" class="theme-toggle" aria-pressed="false">
+        <span class="switch" aria-hidden="true"></span>Dark mode
+      </button>
     </div>
   </header>
 
@@ -75,6 +79,7 @@
       </section>
 
       <section class="terminal" aria-label="Terminal">
+        <div class="term-window">
         <div class="term-bar" aria-hidden="true">
           <span class="dot"></span><span class="dot"></span><span class="dot"></span>
           <span class="term-title">student@lab: bash</span>
@@ -86,6 +91,7 @@
             <input id="cmd" name="cmd" type="text" aria-label="Type a command" autocomplete="off" autocapitalize="off"
                    autocorrect="off" spellcheck="false" aria-describedby="term-help">
           </form>
+        </div>
         </div>
         <p id="term-help" class="term-help">
           <kbd>Enter</kbd> runs a command. <kbd>Tab</kbd> finishes file names.
