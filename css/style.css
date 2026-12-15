@@ -7,64 +7,10 @@
 [hidden] { display: none !important; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-/* Dark mode, switched by data-theme on <html> (set by js/theme.js from the
-   reader's choice, or their system setting). CWML web style 0.1 is
-   light-only; these values come from its optional dark layer
-   (adapters/quarto/cwml-dark.scss), which is contrast-checked: text pairs
-   7:1 or more, controls 3:1 or more. */
-:root[data-theme="light"] { color-scheme: light; }
-:root[data-theme="dark"] {
-    color-scheme: dark;
-    --cwml-color-teal: #7fd0d6;
-    --cwml-color-teal-dark: #a2d7db;
-    --cwml-color-aqua: #2b5b5f;
-    --cwml-color-aqua-tint: #1d3436;
-    --cwml-color-text: #e9ecec;
-    --cwml-color-heading: #f3f5f5;
-    --cwml-color-link-dark: #e9ecec;
-    --cwml-color-muted: #b3bbbd;
-    --cwml-color-border: #7b8589;
-    --cwml-color-border-light: #3a4245;
-    --cwml-color-rule: #4a5357;
-    --cwml-color-bg: #14181a;
-    --cwml-color-bg-subtle: #1b2023;
-    --cwml-color-bg-muted: #20272a;
-    --cwml-color-code-bg: #20272a;
-    --cwml-color-on-aqua: #e9ecec;
-    --cwml-color-on-teal: #14181a;
-    --cwml-color-success-fg: #6fd3b2;
-    --cwml-color-danger-fg: #ff8a80;
-    --cwml-focus-color: #a2d7db;
-}
+/* Dark mode comes from the CWML web style (css/cwml.css, js/cwml-theme.js):
+   it switches the --cwml-* tokens when <html data-theme="dark">. */
 
 h1, h2 { text-wrap: balance; }
-
-/* ---- Light/dark switch in the header ----------------------------------- */
-.theme-toggle {
-  display: inline-flex; align-items: center; gap: var(--cwml-space-2);
-  padding: var(--cwml-space-1) var(--cwml-space-3);
-  font: var(--cwml-font-weight-regular) var(--cwml-font-size-sm)/1.4 var(--cwml-font-sans);
-  color: var(--cwml-color-link-dark); background: transparent;
-  border: 1px solid var(--cwml-color-border); border-radius: var(--cwml-radius-sm);
-  cursor: pointer;
-  transition: background-color var(--cwml-motion-fast);
-}
-.theme-toggle:hover { background: var(--cwml-color-aqua); color: var(--cwml-color-on-aqua); }
-.switch {
-  position: relative; flex: none;
-  width: 2.1em; height: 1.2em;
-  border: 1px solid var(--cwml-color-border); border-radius: var(--cwml-radius-pill);
-  background: var(--cwml-color-bg);
-}
-.switch::after {
-  content: ""; position: absolute; top: 50%; left: 0.15em;
-  width: 0.8em; height: 0.8em; border-radius: 50%;
-  background: var(--cwml-color-muted);
-  transform: translateY(-50%);
-  transition: left var(--cwml-motion-fast), background-color var(--cwml-motion-fast);
-}
-.theme-toggle[aria-pressed="true"] .switch { background: var(--cwml-color-aqua); border-color: var(--cwml-color-teal); }
-.theme-toggle[aria-pressed="true"] .switch::after { left: 1.1em; background: var(--cwml-color-teal); }
 
 /* ---- Welcome screen ----------------------------------------------------- */
 .welcome { padding-top: var(--cwml-space-4); }

@@ -8,7 +8,7 @@
   <meta name="description" content="A free browser game that teaches basic terminal commands by checking a made-up biomedical dataset. No install needed.">
   <link rel="stylesheet" href="css/cwml.css">
   <link rel="stylesheet" href="css/style.css">
-  <script src="js/theme.js"></script>
+  <script src="js/cwml-theme.js"></script>
 </head>
 <body>
   <a class="cwml-skip-link" href="#main">Skip to content</a>
@@ -21,8 +21,10 @@
           <a href="./">Terminal Lab</a>
         </p>
       </div>
-      <button id="theme-btn" type="button" class="theme-toggle" aria-pressed="false">
-        <span class="switch" aria-hidden="true"></span>Dark mode
+      <button type="button" class="cwml-theme-toggle" data-cwml-theme-toggle hidden
+              aria-label="Switch to dark mode">
+      <svg class="cwml-theme-toggle__moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+      <svg class="cwml-theme-toggle__sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
       </button>
     </div>
   </header>

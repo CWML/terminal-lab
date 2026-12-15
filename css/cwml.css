@@ -1,4 +1,4 @@
-/* CWML web style, dist/cwml.css from github.com/CWML/cwml-web-style (main @ bbdb3fb, draft 0.1).
+/* CWML web style, dist/cwml.css from github.com/CWML/cwml-web-style (branch add-dark-mode @ 48e0c2d, draft 0.1).
    Copied unchanged: update by copying the file again, not by editing it here. */
 /* CWML web style: tokens + base + components. Built by scripts/build.py. */
 
@@ -95,6 +95,43 @@
   --cwml-focus-width: 3px;
   --cwml-focus-offset: 2px;
   --cwml-focus-color: #007c85;
+}
+
+/* Optional dark mode: set data-theme="dark" on <html> (js/cwml-theme.js does this). */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  /* color */
+  --cwml-color-teal: #7fd0d6;
+  --cwml-color-teal-dark: #a2d7db;
+  --cwml-color-teal-bright: #00a0ab;
+  --cwml-color-aqua: #2b5b5f;
+  --cwml-color-aqua-tint: #1d3436;
+  --cwml-color-yale-blue: #8fb4e3;
+  --cwml-color-yale-blue-medium: #a9c6ec;
+  --cwml-color-text: #e9ecec;
+  --cwml-color-heading: #f3f5f5;
+  --cwml-color-link-dark: #e9ecec;
+  --cwml-color-muted: #b3bbbd;
+  --cwml-color-subtle: #9aa3a6;
+  --cwml-color-border: #7b8589;
+  --cwml-color-border-light: #3a4245;
+  --cwml-color-rule: #4a5357;
+  --cwml-color-bg: #14181a;
+  --cwml-color-bg-subtle: #1b2023;
+  --cwml-color-bg-muted: #20272a;
+  --cwml-color-code-bg: #20272a;
+  --cwml-color-info-fg: #7fd0d6;
+  --cwml-color-info-bg: #1d3436;
+  --cwml-color-success-fg: #6fd3b2;
+  --cwml-color-success-bg: #15302a;
+  --cwml-color-warning-fg: #f0b46a;
+  --cwml-color-warning-bg: #3a2a12;
+  --cwml-color-danger-fg: #ff8a80;
+  --cwml-color-danger-bg: #3a1d1b;
+  --cwml-color-on-teal: #14181a;
+  --cwml-color-on-aqua: #e9ecec;
+  /* focus */
+  --cwml-focus-color: #a2d7db;
 }
 
 /*
@@ -398,9 +435,31 @@
 .cwml-footer__legal li + li::before { content: "\2022"; margin-right: 0.6em; }
 .cwml-footer__legal a { text-decoration: underline; text-underline-offset: 0.18em; } /* links among plain text need more than color */
 
+/* ---- Dark mode switch: an icon button, needs js/cwml-theme.js --------------- */
+.cwml-theme-toggle {
+  display: inline-flex; align-items: center; justify-content: center; flex: none;
+  width: 2.25rem; height: 2.25rem; padding: 0;
+  color: var(--cwml-color-link-dark); background: transparent;
+  border: 1px solid var(--cwml-color-border); border-radius: var(--cwml-radius-sm);
+  cursor: pointer;
+  transition: background-color var(--cwml-motion-fast);
+}
+.cwml-theme-toggle:hover { color: var(--cwml-color-on-aqua); background: var(--cwml-color-aqua); }
+.cwml-theme-toggle[hidden] { display: none; }
+.cwml-theme-toggle svg { width: 1.25rem; height: 1.25rem; }
+/* Shows a moon in light mode (go dark) and a sun in dark mode (go light). */
+.cwml-theme-toggle__sun, :root[data-theme="dark"] .cwml-theme-toggle__moon { display: none; }
+:root[data-theme="dark"] .cwml-theme-toggle__sun { display: block; }
+
+/* ---- Dark mode adjustments -------------------------------------------------
+   Only with <html data-theme="dark">. Aqua is a dark shade in dark mode, so
+   text on it uses on-aqua instead of black. */
+:root[data-theme="dark"] :is(.cwml-nav a:hover, .cwml-link-quiet:hover, .cwml-alert, .cwml-alert a) { color: var(--cwml-color-on-aqua); }
+:root[data-theme="dark"] ::selection { color: var(--cwml-color-on-aqua); }
+
 @media print {
   .cwml-table-wrap { overflow: visible; }
-  .cwml-skip-link, .cwml-nav { display: none; }
+  .cwml-skip-link, .cwml-nav, .cwml-theme-toggle { display: none; }
 }
 
 @media (max-width: 543.98px) {
