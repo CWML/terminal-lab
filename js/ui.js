@@ -86,6 +86,16 @@
       });
     });
     $("cheat-empty").hidden = cheat.children.length > 0;
+
+    var links = $("next-links"), steps = (TL.CONFIG && TL.CONFIG.nextSteps) || [];
+    links.textContent = "";
+    steps.forEach(function (step) {
+      var a = make("a", "", step.text);
+      a.href = step.url;
+      links.appendChild(make("li")).appendChild(a);
+    });
+    links.hidden = !!lvl || !steps.length;
+    $("jump-btn").hidden = !lvl;
   }
 
   function run(line) {
@@ -179,6 +189,26 @@
     input.focus();
   });
 
+  $("jump-btn").addEventListener("click", function () {
+    $("term-scroll").scrollIntoView({ behavior: "smooth", block: "start" });
+    input.focus({ preventScroll: true });
+  });
+
+  var feedback = TL.CONFIG && TL.CONFIG.feedbackUrl;
+  if (feedback) { $("feedback-link").href = feedback; $("feedback-link").hidden = false; }
+
+  // First visit: show the welcome screen instead of the game.
   welcome();
-  input.focus();
+  if (!engine.resumed) {
+    $("game").hidden = true;
+    $("welcome").hidden = false;
+    $("start-btn").focus();
+    $("start-btn").addEventListener("click", function () {
+      $("welcome").hidden = true;
+      $("game").hidden = false;
+      input.focus();
+    });
+  } else {
+    input.focus();
+  }
 })();

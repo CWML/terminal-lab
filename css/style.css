@@ -31,6 +31,7 @@
 }
 
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 body {
   margin: 0;
   background: var(--bg);
@@ -134,7 +135,7 @@ kbd { border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 
   border-radius: 0 0 10px 10px;
   cursor: text;
 }
-@media (max-width: 900px) { .term-scroll { height: 60vh; } .terminal { position: static; } }
+@media (max-width: 900px) { .term-scroll { height: 70vh; height: 70svh; } .terminal { position: static; scroll-margin-top: 0.5rem; } }
 .line { white-space: pre-wrap; overflow-wrap: anywhere; }
 .line.cmd { margin-top: 0.35rem; }
 .line.err { color: var(--term-err); }
@@ -158,5 +159,20 @@ kbd { border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 
 .cmd-line input:focus { outline: none; }
 .term-scroll:focus-within { box-shadow: 0 0 0 3px #f5b700; }
 .term-help { font-size: 0.85rem; color: var(--muted); margin: 0.5rem 0 0; }
+
+/* welcome screen */
+.welcome { max-width: 760px; padding-top: 2.5rem; padding-bottom: 2.5rem; }
+.welcome h2 { font-size: 1.8rem; margin: 0 0 0.8rem; color: var(--accent); line-height: 1.25; }
+.lede { font-size: 1.1rem; margin: 0 0 1.2rem; max-width: 64ch; }
+.facts { padding-left: 1.2rem; margin: 0 0 1.8rem; }
+.facts li { margin-bottom: 0.45rem; }
+.btn.big { font-size: 1.1rem; padding: 0.7rem 1.6rem; }
+
+/* phones: a shortcut from the task down to the terminal */
+.btn.jump { display: none; margin-bottom: 1rem; }
+@media (max-width: 900px) { .btn.jump:not([hidden]) { display: inline-block; } }
+
+.next-links { margin: 1rem 0 0; padding-left: 1.2rem; }
+.next-links a, .site-footer a { color: var(--accent); }
 
 .site-footer { color: var(--muted); font-size: 0.88rem; padding-bottom: 2rem; }
