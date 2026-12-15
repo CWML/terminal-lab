@@ -163,7 +163,7 @@ kbd { border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 
 /* welcome screen */
 .welcome { max-width: 760px; padding-top: 2.5rem; padding-bottom: 2.5rem; }
 .welcome h2 { font-size: 1.8rem; margin: 0 0 0.8rem; color: var(--accent); line-height: 1.25; }
-.lede { font-size: 1.1rem; margin: 0 0 1.2rem; max-width: 64ch; }
+.lede { font-size: 1.1rem; margin: 0 0 1.2rem; max-width: 34em; }
 .facts { padding-left: 1.2rem; margin: 0 0 1.8rem; }
 .facts li { margin-bottom: 0.45rem; }
 .btn.big { font-size: 1.1rem; padding: 0.7rem 1.6rem; }
