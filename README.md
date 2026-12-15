@@ -36,12 +36,24 @@ the sample sheet (a CSV) from the command line.
 
 | File | What it is |
 |------|------------|
+| `css/cwml.css` | the CWML web style ([CWML/cwml-web-style](https://github.com/CWML/cwml-web-style)), copied unchanged from its `main` branch |
+| `css/style.css` | the game's own styles, built on the style's tokens |
 | `js/data.js` | builds the synthetic study: sample sheets, qPCR files, notes |
 | `js/shell.js` | the simulated bash shell and file system |
 | `js/levels.js` | the levels: story, task, hints, what each one teaches, how answers are judged |
 | `js/engine.js` | game state and the game commands (`task`, `hint`, `answer`, `check`, `progress`) |
 | `js/ui.js` | the page: terminal box, mission panel, saving |
 | `tests/game.test.js` | plays every level with real commands and checks shell behaviour |
+
+## Look and branding
+
+The page follows the CWML web style (draft 0.1): the app template's header,
+skip link and footer, with the required Yale copyright line, Accessibility at
+Yale and Privacy Policy links. It uses the library's teal and aqua palette and
+no Yale logos, which the style keeps off github.io sites. Yale's fonts only
+load on yale.edu, so here the style's fallbacks (Gill Sans/Calibri, Georgia)
+show. Dark mode uses the style's optional, contrast-checked dark values. To pick
+up a new version of the style, copy its `dist/cwml.css` over `css/cwml.css`.
 
 ## Run it locally
 

@@ -195,7 +195,8 @@
   });
 
   var feedback = TL.CONFIG && TL.CONFIG.feedbackUrl;
-  if (feedback) { $("feedback-link").href = feedback; $("feedback-link").hidden = false; }
+  if (feedback) { $("feedback-link").href = feedback; $("feedback-item").hidden = false; }
+  $("year").textContent = new Date().getFullYear();
 
   // First visit: show the welcome screen instead of the game.
   welcome();

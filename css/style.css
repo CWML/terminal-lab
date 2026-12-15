@@ -1,178 +1,156 @@
-:root {
-  --yale: #00356b;
-  --yale-light: #286dc0;
-  --bg: #f6f7f9;
-  --panel: #ffffff;
-  --text: #1d2228;
-  --muted: #5a6470;
-  --border: #d9dee4;
-  --code-bg: #eef1f5;
-  --accent: #1f5fa8;
-  --term-bg: #16191d;
-  --term-text: #e4e6e9;
-  --term-prompt: #8fd16a;
-  --term-err: #ff9a8f;
-  --term-tip: #f5d17a;
-  --term-game: #9ccfff;
-  --term-success: #a8e889;
-  --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
-  color-scheme: light dark;
-}
+/*
+ * Terminal Lab styles, on top of the CWML web style (css/cwml.css).
+ * Uses the style's tokens (--cwml-*) for every color, size and space, so a
+ * new copy of cwml.css carries through. Only the terminal has its own colors.
+ */
+
+[hidden] { display: none !important; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Dark mode. CWML web style 0.1 is light-only; these values come from its
+   optional dark layer (adapters/quarto/cwml-dark.scss), which is
+   contrast-checked: text pairs 7:1 or more, controls 3:1 or more. */
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #111418;
-    --panel: #1b1f24;
-    --text: #e6e8eb;
-    --muted: #a3acb6;
-    --border: #2f363e;
-    --code-bg: #262c33;
-    --accent: #8fbdf2;
+    color-scheme: dark;
+    --cwml-color-teal: #7fd0d6;
+    --cwml-color-teal-dark: #a2d7db;
+    --cwml-color-aqua: #2b5b5f;
+    --cwml-color-aqua-tint: #1d3436;
+    --cwml-color-text: #e9ecec;
+    --cwml-color-heading: #f3f5f5;
+    --cwml-color-link-dark: #e9ecec;
+    --cwml-color-muted: #b3bbbd;
+    --cwml-color-border: #7b8589;
+    --cwml-color-border-light: #3a4245;
+    --cwml-color-rule: #4a5357;
+    --cwml-color-bg: #14181a;
+    --cwml-color-bg-subtle: #1b2023;
+    --cwml-color-bg-muted: #20272a;
+    --cwml-color-code-bg: #20272a;
+    --cwml-color-on-aqua: #e9ecec;
+    --cwml-color-on-teal: #14181a;
+    --cwml-color-success-fg: #6fd3b2;
+    --cwml-color-danger-fg: #ff8a80;
+    --cwml-focus-color: #a2d7db;
   }
 }
 
-* { box-sizing: border-box; }
-[hidden] { display: none !important; }
-body {
-  margin: 0;
-  background: var(--bg);
-  color: var(--text);
-  font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-}
-.wrap { max-width: 1320px; margin: 0 auto; padding: 0 1.25rem; }
-code, kbd { font-family: var(--mono); font-size: 0.92em; }
-code { background: var(--code-bg); padding: 0.05em 0.3em; border-radius: 4px; overflow-wrap: anywhere; }
-kbd { border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 4px; padding: 0 0.3em; }
+h1, h2 { text-wrap: balance; }
 
-.skip { position: absolute; left: -999px; }
-.skip:focus { left: 1rem; top: 1rem; background: #fff; color: var(--yale); padding: 0.5rem 1rem; z-index: 10; }
-.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* ---- Welcome screen ----------------------------------------------------- */
+.welcome { padding-top: var(--cwml-space-4); }
+.lede { font-size: var(--cwml-font-size-lg); max-width: 34em; }
+.facts { padding-left: 1.2rem; margin-bottom: var(--cwml-space-6); }
+.cwml-button.big { font-size: var(--cwml-font-size-lg); padding: 0.7em 1.6em; }
 
-/* header */
-.site { background: var(--yale); color: #fff; padding: 1.1rem 0 1.2rem; }
-.site h1 { margin: 0; font-size: 1.9rem; letter-spacing: -0.01em; }
-.tagline { margin: 0.2rem 0 0; opacity: 0.92; }
-
-/* layout */
+/* ---- Layout: task on the left, terminal on the right -------------------- */
 .layout {
   display: grid;
   grid-template-columns: minmax(300px, 2fr) 3fr;
-  gap: 1.5rem;
-  padding-top: 1.5rem;
-  padding-bottom: 1rem;
+  gap: var(--cwml-space-6);
   align-items: start;
 }
-@media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
+@media (max-width: 921.98px) { .layout { grid-template-columns: 1fr; gap: var(--cwml-space-5); } }
 
-/* mission panel */
-.mission {
-  background: var(--panel);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 1.25rem 1.4rem 1.4rem;
+/* ---- Mission panel ------------------------------------------------------ */
+.level-count { margin: 0 0 var(--cwml-space-1); color: var(--cwml-color-muted); font-size: var(--cwml-font-size-sm); }
+.mission .cwml-page-title { margin-bottom: var(--cwml-space-4); }
+.story p { margin-bottom: var(--cwml-space-3); }
+.task { margin: var(--cwml-space-5) 0; }
+.task h2 {
+  margin: 0 0 var(--cwml-space-2);
+  font: 600 var(--cwml-font-size-h4)/var(--cwml-line-height-heading) var(--cwml-font-sans); /* 600: the fallback fonts have no 500 */
 }
-.level-count { margin: 0; color: var(--muted); font-size: 0.9rem; font-weight: 600; }
-.mission h2 { margin: 0.1rem 0 0.6rem; font-size: 1.5rem; color: var(--yale); }
-@media (prefers-color-scheme: dark) { .mission h2 { color: #8fbdf2; } }
-.story p { margin: 0 0 0.75rem; }
-.task {
-  border-top: 1px solid var(--border);
-  padding-top: 0.9rem;
-  margin: 1rem 0;
-}
-.task h3 { margin: 0 0 0.3rem; font-size: 0.95rem; color: var(--accent); }
-.task p { margin: 0 0 0.5rem; font-weight: 500; }
-.how { color: var(--muted); font-size: 0.93rem; font-weight: 400 !important; margin-bottom: 0 !important; }
+.task p { margin-bottom: var(--cwml-space-2); }
+.how { color: var(--cwml-color-muted); font-size: var(--cwml-font-size-sm); }
 
-.btn {
-  font: inherit;
-  font-weight: 600;
-  border: 1px solid var(--yale-light);
-  background: var(--yale);
-  color: #fff;
-  border-radius: 6px;
-  padding: 0.45rem 0.95rem;
-  cursor: pointer;
-}
-.btn:hover:not(:disabled) { background: var(--yale-light); }
-.btn:disabled { opacity: 0.55; cursor: default; }
-.btn:focus-visible, summary:focus-visible { outline: 3px solid #f5b700; outline-offset: 2px; }
-.btn.quiet { background: transparent; color: var(--muted); border-color: var(--border); font-weight: 500; margin-top: 1rem; }
-.btn.quiet:hover:not(:disabled) { background: var(--code-bg); color: var(--text); }
-.btn.quiet.danger { color: #b3261e; border-color: #b3261e; }
-@media (prefers-color-scheme: dark) { .btn.quiet.danger { color: #ff9a8f; border-color: #ff9a8f; } }
+.hints { margin: var(--cwml-space-4) 0 0; padding-left: 1.4rem; }
+.hints li { margin-bottom: var(--cwml-space-3); }
 
-.hints { margin: 0.8rem 0 0; padding-left: 1.4rem; }
-.hints li { margin-bottom: 0.55rem; }
-
-.drawer { border-top: 1px solid var(--border); padding: 0.6rem 0; margin-top: 1rem; }
-.drawer + .drawer { margin-top: 0; }
-.drawer summary { cursor: pointer; font-weight: 600; }
-.progress { margin: 0.6rem 0 0; padding-left: 1.6rem; }
-.progress li { color: var(--muted); }
-.progress li.done { color: var(--text); }
-.progress li.done::marker { content: "✔  "; color: #2e7d32; }
-.progress li.current { color: var(--text); font-weight: 700; }
-.muted { color: var(--muted); }
-.cheat { display: grid; grid-template-columns: max-content 1fr; gap: 0.3rem 0.9rem; margin: 0.6rem 0 0; font-size: 0.93rem; }
+.drawer { border-top: 1px solid var(--cwml-color-border-light); padding: var(--cwml-space-3) 0; }
+.hint-area + .drawer { margin-top: var(--cwml-space-5); }
+.drawer summary { cursor: pointer; font-weight: var(--cwml-font-weight-medium); }
+.progress { margin: var(--cwml-space-3) 0 0; padding-left: 1.6rem; }
+.progress li { color: var(--cwml-color-muted); }
+.progress li.done { color: var(--cwml-color-text); }
+.progress li.done::marker { content: "✔  "; color: var(--cwml-color-success-fg); }
+.progress li.current { color: var(--cwml-color-text); font-weight: 600; }
+.muted { color: var(--cwml-color-muted); }
+.cheat { display: grid; grid-template-columns: max-content 1fr; gap: var(--cwml-space-1) var(--cwml-space-4); margin: var(--cwml-space-3) 0 0; font-size: var(--cwml-font-size-sm); }
 .cheat dd { margin: 0; }
+.next-links { margin: var(--cwml-space-4) 0 0; padding-left: 1.2rem; }
 
-/* terminal */
-.terminal { position: sticky; top: 1rem; }
+.cwml-button.reset { margin-top: var(--cwml-space-4); font-weight: var(--cwml-font-weight-regular); }
+.cwml-button.reset.danger { color: var(--cwml-color-danger-fg); border-color: var(--cwml-color-danger-fg); }
+
+/* On phones, a shortcut from the task down to the terminal. */
+.cwml-button.jump { display: none; margin-bottom: var(--cwml-space-4); }
+@media (max-width: 921.98px) { .cwml-button.jump:not([hidden]) { display: inline-flex; } }
+
+/* ---- Terminal ------------------------------------------------------------
+   Always dark, like a real terminal. Colors from the CWML dark layer, all
+   7:1 or more on the terminal background. */
+.terminal {
+  --term-bg: #14181a;
+  --term-bar: #20272a;
+  --term-text: #e9ecec;
+  --term-muted: #b3bbbd;
+  --term-prompt: #7fd0d6;
+  --term-game: #a2d7db;
+  --term-success: #6fd3b2;
+  --term-tip: #f0b46a;
+  --term-err: #ff8a80;
+  position: sticky;
+  top: var(--cwml-space-4);
+}
+@media (max-width: 921.98px) { .terminal { position: static; scroll-margin-top: var(--cwml-space-2); } }
+
 .term-bar {
   display: flex; align-items: center; gap: 6px;
-  background: #2a2f36; border-radius: 10px 10px 0 0; padding: 0.5rem 0.8rem;
+  background: var(--term-bar);
+  border-radius: var(--cwml-radius-md) var(--cwml-radius-md) 0 0;
+  padding: var(--cwml-space-2) var(--cwml-space-3);
 }
-.dot { width: 11px; height: 11px; border-radius: 50%; background: #5b636d; }
-.term-title { margin-left: 0.6rem; color: #b8bec6; font: 0.85rem var(--mono); }
+.dot { width: 11px; height: 11px; border-radius: 50%; background: #4a5357; }
+.term-title { margin-left: var(--cwml-space-2); color: var(--term-muted); font: var(--cwml-font-size-xs) var(--cwml-font-mono); }
 .term-scroll {
   background: var(--term-bg);
   color: var(--term-text);
-  font: 15px/1.5 var(--mono);
+  font: 0.9375rem/1.5 var(--cwml-font-mono);
   height: min(72vh, 760px);
   min-height: 360px;
   overflow-y: auto;
-  padding: 0.8rem 1rem 1rem;
-  border-radius: 0 0 10px 10px;
+  padding: var(--cwml-space-3) var(--cwml-space-4) var(--cwml-space-4);
+  border-radius: 0 0 var(--cwml-radius-md) var(--cwml-radius-md);
   cursor: text;
 }
-@media (max-width: 900px) { .term-scroll { height: 70vh; height: 70svh; } .terminal { position: static; scroll-margin-top: 0.5rem; } }
+@media (max-width: 921.98px) { .term-scroll { height: 70vh; height: 70svh; } }
+.term-scroll:focus-within {
+  outline: var(--cwml-focus-width) solid var(--cwml-focus-color);
+  outline-offset: var(--cwml-focus-offset);
+}
 .line { white-space: pre-wrap; overflow-wrap: anywhere; }
-.line.cmd { margin-top: 0.35rem; }
+.line.cmd { margin-top: var(--cwml-space-2); }
 .line.err { color: var(--term-err); }
 .line.tip, .line.warn { color: var(--term-tip); }
 .line.game { color: var(--term-game); }
-.line.success { color: var(--term-success); margin: 0.3rem 0; }
-.line code { background: #2b3138; color: #fff; }
-.prompt { color: var(--term-prompt); white-space: pre; }
-.cmd-line { display: flex; align-items: baseline; gap: 0.6ch; margin-top: 0.35rem; }
+.line.success { color: var(--term-success); margin: var(--cwml-space-1) 0; }
+.line code { background: var(--term-bar); color: #fff; font-size: 1em; padding: 0 0.25em; }
+.prompt { color: var(--term-prompt); white-space: pre; font-weight: var(--cwml-font-weight-regular); }
+.cmd-line { display: flex; align-items: baseline; gap: 0.6ch; margin-top: var(--cwml-space-2); }
 .cmd-line input {
   flex: 1;
   min-width: 4ch;
   background: transparent;
   border: 0;
+  box-shadow: none;
+  border-radius: 0;
   color: var(--term-text);
   font: inherit;
   font-size: 16px; /* stops phones zooming in */
   caret-color: var(--term-prompt);
   padding: 0;
 }
-.cmd-line input:focus { outline: none; }
-.term-scroll:focus-within { box-shadow: 0 0 0 3px #f5b700; }
-.term-help { font-size: 0.85rem; color: var(--muted); margin: 0.5rem 0 0; }
-
-/* welcome screen */
-.welcome { max-width: 760px; padding-top: 2.5rem; padding-bottom: 2.5rem; }
-.welcome h2 { font-size: 1.8rem; margin: 0 0 0.8rem; color: var(--accent); line-height: 1.25; }
-.lede { font-size: 1.1rem; margin: 0 0 1.2rem; max-width: 34em; }
-.facts { padding-left: 1.2rem; margin: 0 0 1.8rem; }
-.facts li { margin-bottom: 0.45rem; }
-.btn.big { font-size: 1.1rem; padding: 0.7rem 1.6rem; }
-
-/* phones: a shortcut from the task down to the terminal */
-.btn.jump { display: none; margin-bottom: 1rem; }
-@media (max-width: 900px) { .btn.jump:not([hidden]) { display: inline-block; } }
-
-.next-links { margin: 1rem 0 0; padding-left: 1.2rem; }
-.next-links a, .site-footer a { color: var(--accent); }
-
-.site-footer { color: var(--muted); font-size: 0.88rem; padding-bottom: 2rem; }
+.cmd-line input:focus, .cmd-line input:focus-visible { outline: none; }
+.term-help { font-size: var(--cwml-font-size-sm); color: var(--cwml-color-muted); margin: var(--cwml-space-2) 0 0; }

@@ -1,95 +1,123 @@
 <!doctype html>
+<!-- Page layout follows the CWML web style's app template (github.com/CWML/cwml-web-style). -->
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Terminal Lab: learn the command line with research data</title>
+  <title>Terminal Lab · Cushing/Whitney Medical Library</title>
   <meta name="description" content="A free browser game that teaches basic terminal commands by checking a made-up biomedical dataset. No install needed.">
+  <link rel="stylesheet" href="css/cwml.css">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <a class="skip" href="#cmd">Skip to the terminal</a>
+  <a class="cwml-skip-link" href="#main">Skip to content</a>
 
-  <header class="site">
-    <div class="wrap">
-      <h1>Terminal Lab</h1>
-      <p class="tagline">Learn the command line by checking a research dataset. No install and no experience needed.</p>
+  <header class="cwml-header">
+    <div class="cwml-container cwml-header__inner">
+      <div class="cwml-header__brand">
+        <p class="cwml-header__title">
+          <span class="cwml-header__parent">Cushing/Whitney Medical Library</span>
+          <a href="./">Terminal Lab</a>
+        </p>
+      </div>
     </div>
   </header>
 
-  <section id="welcome" class="wrap welcome" hidden aria-labelledby="welcome-title">
-    <h2 id="welcome-title">Learn the terminal in about half an hour</h2>
-    <p class="lede">The terminal lets you work with data by typing commands instead of clicking.
-      Researchers use it to handle files too big for a spreadsheet program and to run analyses on computing clusters.
-      In this game you'll learn the basics by checking a sample sheet from a lab study.</p>
-    <ul class="facts">
-      <li><strong>No experience needed.</strong> Each level explains what to type, and hints are one click away.</li>
-      <li><strong>Nine short levels.</strong> Most take a few minutes.</li>
-      <li><strong>Nothing to install.</strong> Everything runs in this browser tab.</li>
-      <li><strong>Stop any time.</strong> Your progress saves in this browser, so you can come back later.</li>
-      <li><strong>You can't break anything.</strong> The data is made up and lives only in this page.</li>
-    </ul>
-    <button id="start-btn" type="button" class="btn big">Start playing</button>
-  </section>
-
-  <main class="wrap layout" id="game">
-    <section class="mission" aria-labelledby="level-title">
-      <p class="level-count" id="level-count"></p>
-      <h2 id="level-title"></h2>
-      <div id="story" class="story"></div>
-
-      <div class="task" id="task-box">
-        <h3>Your task</h3>
-        <div id="task"></div>
-        <p id="how" class="how"></p>
-      </div>
-
-      <button id="jump-btn" type="button" class="btn jump">Go to the terminal ↓</button>
-
-      <div class="hint-area" id="hint-area">
-        <button id="hint-btn" type="button" class="btn">Show a hint</button>
-        <ol id="hints" class="hints" aria-label="Hints"></ol>
-      </div>
-
-      <details class="drawer">
-        <summary>All levels</summary>
-        <ol id="progress" class="progress"></ol>
-      </details>
-
-      <details class="drawer">
-        <summary>My cheat sheet</summary>
-        <p class="muted" id="cheat-empty">Commands you learn will collect here.</p>
-        <dl id="cheat" class="cheat"></dl>
-      </details>
-
-      <ul id="next-links" class="next-links" hidden></ul>
-
-      <button id="reset-btn" type="button" class="btn quiet">Start over</button>
+  <main id="main" class="cwml-container cwml-main" tabindex="-1">
+    <section id="welcome" class="welcome cwml-prose" hidden aria-labelledby="welcome-title">
+      <h1 id="welcome-title" class="cwml-page-title">Learn the terminal in about half an hour</h1>
+      <p class="lede">The terminal lets you work with data by typing commands instead of clicking.
+        Researchers use it to handle files too big for a spreadsheet program and to run analyses on computing clusters.
+        In this game you'll learn the basics by checking a sample sheet from a lab study.</p>
+      <ul class="facts">
+        <li><strong>No experience needed.</strong> Each level explains what to type, and hints are one click away.</li>
+        <li><strong>Nine short levels.</strong> Most take a few minutes.</li>
+        <li><strong>Nothing to install.</strong> Everything runs in this browser tab.</li>
+        <li><strong>Stop any time.</strong> Your progress saves in this browser, so you can come back later.</li>
+        <li><strong>You can't break anything.</strong> The data is made up and lives only in this page.</li>
+      </ul>
+      <button id="start-btn" type="button" class="cwml-button cwml-button--strong big">Start playing</button>
     </section>
 
-    <section class="terminal" aria-label="Terminal">
-      <div class="term-bar" aria-hidden="true">
-        <span class="dot"></span><span class="dot"></span><span class="dot"></span>
-        <span class="term-title">student@lab: bash</span>
-      </div>
-      <div class="term-scroll" id="term-scroll">
-        <div id="log" class="log" role="log" aria-live="polite" aria-label="Terminal output"></div>
-        <form id="cmd-form" class="cmd-line" autocomplete="off">
-          <label for="cmd" id="prompt" class="prompt"></label>
-          <input id="cmd" name="cmd" type="text" aria-label="Type a command" autocomplete="off" autocapitalize="off"
-                 autocorrect="off" spellcheck="false" aria-describedby="term-help">
-        </form>
-      </div>
-      <p id="term-help" class="term-help">
-        <kbd>Enter</kbd> runs a command. <kbd>Tab</kbd> finishes file names.
-        <kbd>↑</kbd> brings back your last command. To move focus out of the terminal, press <kbd>Esc</kbd> and then <kbd>Tab</kbd>.
-      </p>
-    </section>
+    <div id="game" class="layout">
+      <section class="mission" aria-labelledby="level-title">
+        <p class="level-count" id="level-count"></p>
+        <h1 id="level-title" class="cwml-page-title"></h1>
+        <div id="story" class="story"></div>
+
+        <div class="task" id="task-box">
+          <h2>Your task</h2>
+          <div id="task"></div>
+          <p id="how" class="how"></p>
+        </div>
+
+        <button id="jump-btn" type="button" class="cwml-button cwml-button--strong jump">Go to the terminal ↓</button>
+
+        <div class="hint-area" id="hint-area">
+          <button id="hint-btn" type="button" class="cwml-button">Show a hint</button>
+          <ol id="hints" class="hints" aria-label="Hints"></ol>
+        </div>
+
+        <details class="drawer">
+          <summary>All levels</summary>
+          <ol id="progress" class="progress"></ol>
+        </details>
+
+        <details class="drawer">
+          <summary>My cheat sheet</summary>
+          <p class="muted" id="cheat-empty">Commands you learn will collect here.</p>
+          <dl id="cheat" class="cheat"></dl>
+        </details>
+
+        <ul id="next-links" class="next-links" hidden></ul>
+
+        <button id="reset-btn" type="button" class="cwml-button cwml-button--outline reset">Start over</button>
+      </section>
+
+      <section class="terminal" aria-label="Terminal">
+        <div class="term-bar" aria-hidden="true">
+          <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+          <span class="term-title">student@lab: bash</span>
+        </div>
+        <div class="term-scroll" id="term-scroll">
+          <div id="log" class="log" role="log" aria-live="polite" aria-label="Terminal output"></div>
+          <form id="cmd-form" class="cmd-line" autocomplete="off">
+            <label for="cmd" id="prompt" class="prompt"></label>
+            <input id="cmd" name="cmd" type="text" aria-label="Type a command" autocomplete="off" autocapitalize="off"
+                   autocorrect="off" spellcheck="false" aria-describedby="term-help">
+          </form>
+        </div>
+        <p id="term-help" class="term-help">
+          <kbd>Enter</kbd> runs a command. <kbd>Tab</kbd> finishes file names.
+          <kbd>↑</kbd> brings back your last command. To move focus out of the terminal, press <kbd>Esc</kbd> and then <kbd>Tab</kbd>.
+        </p>
+      </section>
+    </div>
   </main>
 
-  <footer class="wrap site-footer">
-    <p>Made by the Cushing/Whitney Medical Library, Yale. All data in this game is made up. Your progress is saved in this browser only.
-      <a id="feedback-link" hidden>Send feedback</a></p>
+  <footer class="cwml-footer">
+    <div class="cwml-container cwml-footer__grid">
+      <section>
+        <h2>Cushing/Whitney Medical Library</h2>
+        <p>333 Cedar Street<br>New Haven, CT 06510</p>
+      </section>
+      <section>
+        <h2>Terminal Lab</h2>
+        <ul>
+          <li>All data in this game is made up.</li>
+          <li>Your progress is saved in this browser only.</li>
+          <li id="feedback-item" hidden><a id="feedback-link">Send feedback</a></li>
+        </ul>
+      </section>
+    </div>
+    <div class="cwml-footer__legal">
+      <div class="cwml-container"><ul>
+        <li>Copyright &copy; <span id="year">2026</span> Yale University</li>
+        <li>All Rights Reserved</li>
+        <li><a href="https://usability.yale.edu/digital-accessibility/accessibility-at-yale">Accessibility at Yale</a></li>
+        <li><a href="https://privacy.yale.edu/resources/privacy-statement">Privacy Policy</a></li>
+      </ul></div>
+    </div>
   </footer>
 
   <script src="js/config.js"></script>
