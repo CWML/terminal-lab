@@ -177,6 +177,19 @@
     return res;
   };
 
+  // The page keeps every track's progress in one saved object:
+  // { v: 2, track: last track played, tracks: { "1": snapshot, "2": snapshot } }.
+  // Saves from before Track 1 were a single Track 2 snapshot.
+  TL.upgradeSave = function (saved) {
+    if (saved && saved.v === 2 && saved.tracks) return saved;
+    var store = { v: 2, track: null, tracks: {} };
+    if (saved && saved.v === VERSION && saved.files) {
+      store.tracks["2"] = saved;
+      store.track = 2;
+    }
+    return store;
+  };
+
   TL.Engine = Engine;
   TL.FINALE = FINALE;
 })();

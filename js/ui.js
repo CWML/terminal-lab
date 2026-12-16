@@ -1,18 +1,30 @@
-// The page: connects the terminal box and the mission panel to the engine,
-// and saves progress in this browser's localStorage.
+// The page: the track picker, the terminal box and the mission panel, and
+// saving each track's progress in this browser's localStorage.
 (function () {
   "use strict";
   var TL = globalThis.TL;
-  var KEY = "terminal-lab-v1";
+  var KEY = "terminal-lab-v2", OLD_KEY = "terminal-lab-v1";
   var $ = function (id) { return document.getElementById(id); };
   var log = $("log"), input = $("cmd"), scroller = $("term-scroll");
   // One column (phones, narrow windows): the task sits above the terminal.
   var narrow = window.matchMedia("(max-width: 921.98px)");
 
-  function loadSave() { try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; } }
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(engine.snapshot())); } catch (e) { /* private mode: play without saving */ } }
+  function read(key) { try { return JSON.parse(localStorage.getItem(key)); } catch (e) { return null; } }
+  var store = TL.upgradeSave(read(KEY) || read(OLD_KEY));
+  var engine = null; // the track being played
 
-  var engine = new TL.Engine(loadSave());
+  function save() {
+    store.tracks[engine.track.id] = engine.snapshot();
+    store.track = engine.track.id;
+    try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) { /* private mode: play without saving */ }
+  }
+  // Levels finished in a track, from the live engine or the saved snapshot.
+  function doneLevels(track) {
+    if (engine && engine.track.id === track.id) return engine.learned();
+    var snap = store.tracks[track.id];
+    if (!snap) return [];
+    return track.levels.slice(0, snap.finished ? track.levels.length : Math.min(snap.level || 0, track.levels.length));
+  }
 
   // Text with `backticks` becomes text with <code> spans. Built from text nodes, never innerHTML.
   function rich(el, text) {
@@ -64,16 +76,16 @@
   }
 
   function render() {
-    var lvl = engine.current(), n = engine.state.level, total = engine.levels.length;
+    var lvl = engine.current(), n = engine.state.level, total = engine.levels.length, id = engine.track.id;
     $("prompt").textContent = engine.shell.prompt();
     if (!lvl) {
-      $("level-count").textContent = "All " + total + " levels done";
+      $("level-count").textContent = "Track " + id + " · All " + total + " levels done";
       $("level-title").textContent = "You did it!";
-      paragraphs($("story"), TL.FINALE);
+      paragraphs($("story"), engine.track.finale);
       $("task-box").hidden = true;
       $("hint-area").hidden = true;
     } else {
-      $("level-count").textContent = "Level " + (n + 1) + " of " + total;
+      $("level-count").textContent = "Track " + id + " · Level " + (n + 1) + " of " + total;
       $("level-title").textContent = lvl.title;
       paragraphs($("story"), lvl.story);
       $("task-box").hidden = false;
@@ -95,12 +107,17 @@
       if (i === n && lvl) { li.setAttribute("aria-current", "step"); }
       prog.appendChild(li);
     });
-    var cheat = $("cheat");
+    // One cheat sheet across both tracks, in track order, each command once.
+    var cheat = $("cheat"), seen = {};
     cheat.textContent = "";
-    engine.learned().forEach(function (l) {
-      l.learned.concat(l.alsoHandy || []).forEach(function (pair) {
-        cheat.appendChild(make("dt")).appendChild(make("code", "", pair[0]));
-        cheat.appendChild(make("dd", "", pair[1]));
+    TL.TRACKS.forEach(function (track) {
+      doneLevels(track).forEach(function (l) {
+        l.learned.concat(l.alsoHandy || []).forEach(function (pair) {
+          if (seen[pair[0]]) return;
+          seen[pair[0]] = true;
+          cheat.appendChild(make("dt")).appendChild(make("code", "", pair[0]));
+          cheat.appendChild(make("dd", "", pair[1]));
+        });
       });
     });
     $("cheat-empty").hidden = cheat.children.length > 0;
@@ -113,6 +130,9 @@
       links.appendChild(make("li")).appendChild(a);
     });
     links.hidden = !!lvl || !steps.length;
+    var next = TL.track(id + 1);
+    $("next-track-btn").hidden = !!lvl || !next;
+    if (next) $("next-track-btn").textContent = "Go on to Track " + next.id + ": " + next.title;
     $("jump-btn").hidden = !lvl;
   }
 
@@ -143,16 +163,44 @@
   }
 
   function welcome() {
+    var name = "Track " + engine.track.id + ", " + engine.track.title;
     log.textContent = "";
     if (engine.resumed && engine.current()) {
-      print("Welcome back! Your progress was saved. You're on level " + (engine.state.level + 1) + ": " + engine.current().title + ".", "game");
+      print("Welcome back to " + name + ". Your progress was saved. You're on level " + (engine.state.level + 1) + ": " + engine.current().title + ".", "game");
     } else if (engine.resumed) {
-      print("Welcome back! You've finished every level. Press Start over to play again.", "game");
+      print("Welcome back! You've finished " + name + ". Press Start over to play it again.", "game");
     } else {
-      print("Welcome to Terminal Lab. Your task is " + (narrow.matches ? "above the terminal" : "in the panel on the left") +
+      print("Welcome to Terminal Lab: " + name + ". Your task is " + (narrow.matches ? "above the terminal" : "in the panel on the left") +
         ". Type commands on the line below and press Enter. Type `help` any time for a list of commands.", "game");
     }
     render();
+  }
+
+  // --------------------------------------------------------------- tracks
+  function play(id) {
+    if (!engine || engine.track.id !== id) engine = new TL.Engine(store.tracks[id] || null, id);
+    histPos = null;
+    save();
+    $("welcome").hidden = true;
+    $("game").hidden = false;
+    welcome();
+    focusStart();
+  }
+
+  // The welcome screen doubles as the track picker; buttons say where each track stands.
+  function showPicker() {
+    TL.TRACKS.forEach(function (track) {
+      var snap = store.tracks[track.id], btn = $("track-" + track.id + "-btn"), status = $("track-" + track.id + "-status");
+      var level = snap ? Math.min(snap.level || 0, track.levels.length) : 0;
+      if (snap && snap.finished) { status.textContent = "You've finished this track."; btn.textContent = "Open Track " + track.id; }
+      else if (snap && level > 0) { status.textContent = "You're on level " + (level + 1) + " of " + track.levels.length + "."; btn.textContent = "Continue Track " + track.id; }
+      else { status.textContent = ""; btn.textContent = "Start Track " + track.id; }
+      status.hidden = !status.textContent;
+    });
+    $("game").hidden = true;
+    $("welcome").hidden = false;
+    window.scrollTo(0, 0);
+    $("welcome-title").focus({ preventScroll: true });
   }
 
   // ------------------------------------------------------------ keyboard
@@ -212,7 +260,7 @@
   $("reset-btn").addEventListener("click", function () {
     var btn = $("reset-btn");
     if (!resetArmed) {
-      btn.textContent = "Click again to erase your progress";
+      btn.textContent = "Click again to erase this track's progress";
       btn.classList.add("danger");
       resetArmed = setTimeout(function () {
         resetArmed = null; btn.textContent = "Start over"; btn.classList.remove("danger");
@@ -223,8 +271,8 @@
     resetArmed = null;
     btn.textContent = "Start over";
     btn.classList.remove("danger");
-    try { localStorage.removeItem(KEY); } catch (e) { /* ignore */ }
     engine.reset();
+    save();
     welcome();
     focusStart();
   });
@@ -238,18 +286,16 @@
   if (feedback) { $("feedback-link").href = feedback; $("feedback-item").hidden = false; }
   $("year").textContent = new Date().getFullYear();
 
-  // First visit: show the welcome screen instead of the game.
-  welcome();
-  if (!engine.resumed) {
-    $("game").hidden = true;
-    $("welcome").hidden = false;
-    $("start-btn").focus();
-    $("start-btn").addEventListener("click", function () {
-      $("welcome").hidden = true;
-      $("game").hidden = false;
-      focusStart();
-    });
-  } else {
-    focusStart();
-  }
+  TL.TRACKS.forEach(function (track) {
+    $("track-" + track.id + "-btn").addEventListener("click", function () { play(track.id); });
+  });
+  $("tracks-btn").addEventListener("click", showPicker);
+  $("next-track-btn").addEventListener("click", function () { play(engine.track.id + 1); });
+
+  // A link with ?track=1 or ?track=2 (from a workshop page, say) opens that track.
+  // Otherwise return to the last track played, or show the picker on a first visit.
+  var asked = parseInt(new URLSearchParams(window.location.search).get("track"), 10);
+  if (TL.track(asked)) play(asked);
+  else if (store.track && store.tracks[store.track]) play(store.track);
+  else showPicker();
 })();

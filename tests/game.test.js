@@ -267,3 +267,14 @@ test("Track 1 progress survives a save and reload", () => {
   assert.ok(g2.fs.isDir(TL.HOME + "/projects/x"));
   assert.ok(g2.fs.get(TL.HOME + "/welcome.txt").ro);
 });
+
+test("saves from before Track 1 become Track 2 progress", () => {
+  const g = new TL.Engine(null);
+  for (const key of ["hello", "find-data"]) play(g, key);
+  const store = TL.upgradeSave(JSON.parse(JSON.stringify(g.snapshot())));
+  assert.equal(store.v, 2);
+  assert.equal(store.track, 2);
+  assert.equal(new TL.Engine(store.tracks["2"], 2).current().key, "peek");
+  assert.deepEqual(TL.upgradeSave(null), { v: 2, track: null, tracks: {} });
+  assert.equal(TL.upgradeSave(store), store);
+});
