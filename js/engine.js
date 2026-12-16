@@ -1,5 +1,6 @@
 // Game engine: tracks the current level, adds the game commands
 // (task, hint, answer, check, progress) to the shell, and judges answers.
+// One engine plays one track; the page saves each track's progress separately.
 // No page code here, so it can be tested in Node.
 (function () {
   "use strict";
@@ -10,13 +11,22 @@
     "found a duplicate and a set of missing values, and saved clean results. Every step was a command you could rerun on next month's sheet.\n\n" +
     "Everything you learned is in your cheat sheet: `cat notes/my_cheatsheet.txt`. The same commands work in the Terminal app on a Mac, in Linux, and on research computing clusters.";
 
-  function Engine(saved) {
-    this.levels = TL.LEVELS;
+  // Track 1 teaches moving around and managing files; Track 2 is the sample-sheet game.
+  TL.TRACKS = [
+    { id: 1, title: "Find your way around", levels: TL.BASICS_LEVELS, build: function () { return TL.buildBasics(); }, finale: TL.BASICS_FINALE },
+    { id: 2, title: "Check the sample sheet", levels: TL.LEVELS, build: function () { return TL.buildLab(TL.SEED); }, finale: FINALE },
+  ];
+  TL.track = function (id) { return TL.TRACKS.filter(function (t) { return t.id === id; })[0]; };
+
+  // saved: this track's snapshot, or null. trackId defaults to Track 2.
+  function Engine(saved, trackId) {
+    this.track = TL.track(trackId || 2);
+    this.levels = this.track.levels;
     this.load(saved);
   }
 
   Engine.prototype.load = function (saved) {
-    var lab = TL.buildLab(TL.SEED);
+    var lab = this.track.build();
     var ok = saved && saved.v === VERSION && saved.files;
     var entries = lab.entries;
     if (ok) {
@@ -69,7 +79,7 @@
 
   Engine.prototype.taskText = function () {
     var lvl = this.current();
-    if (!lvl) return FINALE;
+    if (!lvl) return this.track.finale;
     return "Level " + (this.state.level + 1) + " of " + this.levels.length + ": " + lvl.title + "\n\n" +
       lvl.task + (this.howToSubmit(lvl) ? "\n\n" + this.howToSubmit(lvl) : "") + "\nStuck? Type `hint`.";
   };
@@ -137,7 +147,7 @@
     if (lvl.note) out += "\n\nGood to know: " + lvl.note;
     if (this.state.level >= this.levels.length) {
       this.state.finished = true;
-      return out + "\n\n" + FINALE;
+      return out + "\n\n" + this.track.finale;
     }
     var next = this.levels[this.state.level];
     return out + "\n\nNext up, level " + (n + 1) + ": " + next.title + (/[.?!]$/.test(next.title) ? "" : ".") + " Your new task is in the panel, or type `task`.";
@@ -161,7 +171,7 @@
   Engine.prototype.exec = function (line) {
     var lvl = this.current();
     var res = this.shell.run(line);
-    if (lvl && lvl.how === "action" && lvl.action(this.shell.lastRun)) {
+    if (lvl && lvl.how === "action" && lvl.action(this.shell.lastRun, this.shell)) {
       res.chunks.push({ text: this.pass(lvl), kind: "success" });
     }
     return res;

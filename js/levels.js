@@ -282,4 +282,6 @@
   ];
 
   TL.LEVELS = LEVELS;
+  // Shared with Track 1's levels (js/track1.js).
+  TL.judge = { norm: norm, asInt: asInt, readFile: readFile, findElsewhere: findElsewhere, NOT_QUITE: NOT_QUITE, NOT_A_NUMBER: NOT_A_NUMBER };
 })();

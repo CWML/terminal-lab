@@ -5,7 +5,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 
-for (const f of ["data", "shell", "levels", "engine"]) require(`../js/${f}.js`);
+for (const f of ["data", "shell", "levels", "track1", "engine"]) require(`../js/${f}.js`);
 const TL = globalThis.TL;
 const S = "data/" + TL.MAIN_SHEET;
 
@@ -189,4 +189,81 @@ test("recaps credit what the level practised, and level 1 explains unknown words
   assert.doesNotMatch(learned, /pwd/);
   assert.match(handy, /pwd/);
   assert.match(out(g, "cat notes/my_cheatsheet.txt"), /pwd/); // the cheat sheet keeps both
+});
+
+// ---------------------------------------------------------------- Track 1
+const SOLUTIONS_1 = {
+  "hello": ["ls"],
+  "where": ["pwd", "answer /home/student"],
+  "welcome-note": ["cat welcome.txt", "answer B4"],
+  "into-lab": ["cd lab/protocols", "ls"],
+  "paths": ["cat ../freezer/freezer_map.txt", "answer 3"],
+  "hidden": ["ls -a", "cat .read_me_first.txt", "answer qpcr_setup.txt"],
+  "project": ["cd", "mkdir projects/cisplatin", "cp lab/templates/project_README.txt projects/cisplatin/", "check"],
+  "tidy": ["mv protocl_rna.txt protocol_rna.txt", "rm scratch.txt", "check"],
+};
+
+test("Track 1 has a reference solution for every level and can be played through", () => {
+  for (const l of TL.BASICS_LEVELS) assert.ok(SOLUTIONS_1[l.key], `no solution for ${l.key}`);
+  const g = new TL.Engine(null, 1);
+  assert.equal(out(g, "ls").split("\n")[0], "lab/  notes/  projects/  protocl_rna.txt  scratch.txt  welcome.txt");
+  const h = new TL.Engine(null, 1);
+  TL.BASICS_LEVELS.forEach((lvl, i) => {
+    assert.equal(h.state.level, i);
+    let last = "";
+    for (const line of SOLUTIONS_1[lvl.key]) last = out(h, line);
+    assert.match(last, /complete/, `level ${lvl.key} didn't pass:\n${last}`);
+  });
+  assert.equal(h.state.finished, true);
+  assert.match(out(h, "task"), /Track 2/);
+  assert.match(out(h, "cat ~/notes/my_cheatsheet.txt"), /mkdir FOLDER/);
+});
+
+test("Track 1 gives specific feedback", () => {
+  const g = new TL.Engine(null, 1);
+  const at = (key) => { g.state.level = TL.BASICS_LEVELS.findIndex((l) => l.key === key); };
+  assert.match(out(g, "hello"), /Type `task` to see what to do/);
+  assert.match(out(g, "answer 3"), /^Nothing to answer on this level\. In the terminal, type `ls`/);
+  at("where");
+  assert.match(out(g, "answer '~'"), /short name/); // unquoted, bash turns ~ into the path, which passes
+  assert.match(out(g, "answer /home/student/"), /complete/);
+  assert.match(out(g, "answer 4"), /letter/);
+  at("into-lab");
+  assert.doesNotMatch(out(g, "ls lab/protocols"), /complete/); // listing it from home isn't moving there
+  assert.match(out(g, "cd lab/protocols && ls"), /complete/);
+  assert.match(out(g, "answer shelf 2"), /cisplatin/);
+  at("hidden");
+  assert.doesNotMatch(out(g, "ls"), /read_me_first/);
+  assert.match(out(g, "ls -a"), /\.read_me_first\.txt/);
+  assert.match(out(g, "answer qpcr_setup_v2.txt"), /instead/);
+  assert.match(out(g, "answer qpcr_setup"), /\.txt/);
+  assert.equal(out(g, "rm .read_me_first.txt"), "rm: cannot remove '.read_me_first.txt': Permission denied");
+  at("project");
+  out(g, "cd");
+  out(g, "mkdir cisplatin");
+  assert.match(out(g, "check"), /I found `~\/cisplatin`/);
+  out(g, "mkdir projects/cisplatin");
+  assert.match(out(g, "check"), /copy the template/);
+  out(g, "touch projects/cisplatin/notes.txt");
+  assert.match(out(g, "check"), /isn't a copy/);
+  at("tidy");
+  out(g, "rm protocl_rna.txt");
+  assert.match(out(g, "check"), /put the file back/);
+  assert.ok(g.fs.get(TL.HOME + "/protocl_rna.txt"));
+  out(g, "cp protocl_rna.txt protocol_rna.txt");
+  assert.match(out(g, "check"), /two copies/);
+  out(g, "rm protocl_rna.txt");
+  assert.match(out(g, "check"), /delete `scratch.txt`/);
+  assert.match(out(g, "rm scratch.txt; check"), /complete/);
+});
+
+test("Track 1 progress survives a save and reload", () => {
+  const g = new TL.Engine(null, 1);
+  for (const key of ["hello", "where", "welcome-note", "into-lab"]) for (const l of SOLUTIONS_1[key]) out(g, l);
+  out(g, "mkdir ~/projects/x");
+  const g2 = new TL.Engine(JSON.parse(JSON.stringify(g.snapshot())), 1);
+  assert.equal(g2.current().key, "paths");
+  assert.equal(g2.shell.cwd, TL.HOME + "/lab/protocols");
+  assert.ok(g2.fs.isDir(TL.HOME + "/projects/x"));
+  assert.ok(g2.fs.get(TL.HOME + "/welcome.txt").ro);
 });
