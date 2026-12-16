@@ -137,7 +137,8 @@
     var hist = engine.shell.history;
     if (e.key === "Escape") { escaped = true; return; }
     if (e.key === "Tab") {
-      if (escaped || e.shiftKey) { escaped = false; return; } // let keyboard users leave the terminal
+      // Shift+Tab, Esc then Tab, or Tab on an empty line lets keyboard users leave the terminal.
+      if (escaped || e.shiftKey || !input.value.trim()) { escaped = false; return; }
       e.preventDefault();
       var res = engine.shell.complete(input.value);
       if (res.options.length) { echo(input.value); print(res.options.join("  "), "out"); scrollDown(); }

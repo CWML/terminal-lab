@@ -27,6 +27,8 @@
         if (x.ro || k === "/" || k === "/home" || k === TL.HOME) entries[k] = x;
       });
       Object.keys(saved.files).forEach(function (k) { if (!entries[k]) entries[k] = saved.files[k]; });
+      // Files the game needs come back if an older save had deleted them.
+      Object.keys(lab.entries).forEach(function (k) { if (lab.entries[k].keep && !entries[k]) entries[k] = lab.entries[k]; });
     }
     this.facts = lab.facts;
     this.fs = new TL.FS(entries);
@@ -59,7 +61,7 @@
 
   // Skip the reminder when the task text already says how to submit.
   Engine.prototype.howToSubmit = function (lvl) {
-    if (/`(answer|check)`/.test(lvl.task)) return "";
+    if (/`(answer|check)\b/.test(lvl.task)) return "";
     if (lvl.how === "answer") return "When you know it, type `answer` and your answer.";
     if (lvl.how === "check") return "When your file is ready, type `check`.";
     return "";
@@ -142,7 +144,7 @@
   Engine.prototype.addToCheatsheet = function (lvl, learned) {
     var p = TL.HOME + "/notes/my_cheatsheet.txt", x = this.fs.get(p);
     if (!this.fs.isDir(TL.HOME + "/notes") || (x && x.dir)) return;
-    this.fs.e[p] = { text: (x ? x.text : "") + "\n" + lvl.title + "\n" + learned + "\n" };
+    this.fs.e[p] = { text: (x ? x.text : "") + "\n" + lvl.title + "\n" + learned + "\n", keep: true };
   };
 
   Engine.prototype.progressText = function () {

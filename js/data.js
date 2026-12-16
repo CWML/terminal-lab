@@ -177,16 +177,17 @@
     var sheet = makeSheet(r);
     var rows = sheet.rows;
     var e = {};
-    function dir(p, ro) { e[HOME + p] = ro ? { dir: true, ro: true } : { dir: true }; }
-    function file(p, text, ro) { e[HOME + p] = ro ? { text: text, ro: true } : { text: text }; }
+    // keep: the player can change it but not delete or move it, because the game needs it.
+    function dir(p, ro, keep) { e[HOME + p] = ro ? { dir: true, ro: true } : keep ? { dir: true, keep: true } : { dir: true }; }
+    function file(p, text, ro, keep) { e[HOME + p] = ro ? { text: text, ro: true } : keep ? { text: text, keep: true } : { text: text }; }
 
     e["/"] = { dir: true };
     e["/home"] = { dir: true };
     e[HOME] = { dir: true };
-    file("/README_from_Sam.txt", NOTE_FROM_SAM);
+    file("/README_from_Sam.txt", NOTE_FROM_SAM, true);
     dir("/data", true);
     dir("/data/raw", true);
-    dir("/notes");
+    dir("/notes", false, true);
     dir("/results");
     file("/data/sample_sheet.csv", csv(rows.slice(0, 40), HEADER.slice(0, 8)), true);
     file("/data/sample_sheet_FINAL.csv", csv(rows.slice(0, 120), HEADER.slice(0, 10)), true);
@@ -194,7 +195,7 @@
     file("/data/" + MAIN_SHEET, csv(rows), true);
     for (var p = 1; p <= 3; p++) file("/data/raw/qpcr_plate0" + p + ".tsv", qpcrPlate(r, rows, p), true);
     file("/notes/lab_notebook.md", NOTEBOOK);
-    file("/notes/my_cheatsheet.txt", CHEATSHEET);
+    file("/notes/my_cheatsheet.txt", CHEATSHEET, false, true);
 
     var liverLines = rows.filter(function (row) { return row[COL.tissue] === "liver"; })
       .map(function (row) { return row.join(","); });

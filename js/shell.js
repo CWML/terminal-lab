@@ -49,6 +49,7 @@
     if (x && x.dir) return "Is a directory";
     if (!this.writable(p) || (!x && !this.writable(parent))) return "Permission denied";
     this.e[p] = { text: append && x ? x.text + text : text };
+    if (x && x.keep) this.e[p].keep = true;
     return null;
   };
   FS.prototype.remove = function (p) {
@@ -464,8 +465,8 @@
       var p = resolve(sh.cwd, name), x = sh.fs.get(p);
       if (!x) { if (!g.o.f) ctx.err("rm: cannot remove '" + name + "': No such file or directory"); return; }
       if (x.dir && !g.o.r) { ctx.err("rm: cannot remove '" + name + "': Is a directory"); return; }
-      var locked = !sh.fs.writable(p) || !sh.fs.writable(parentOf(p)) || p === HOME ||
-        Object.keys(sh.fs.e).some(function (k) { return k.indexOf(p + "/") === 0 && sh.fs.e[k].ro; });
+      var locked = !sh.fs.writable(p) || !sh.fs.writable(parentOf(p)) || p === HOME || x.keep ||
+        Object.keys(sh.fs.e).some(function (k) { return k.indexOf(p + "/") === 0 && (sh.fs.e[k].ro || sh.fs.e[k].keep); });
       if (locked) { ctx.err("rm: cannot remove '" + name + "': Permission denied"); return; }
       sh.fs.remove(p);
     });
@@ -483,7 +484,7 @@
       var err = sh.fs.write(to, x.text);
       if (err) throw new CmdError(name + ": cannot create regular file '" + g.rest[1] + "': " + err);
       if (name === "mv") {
-        if (!sh.fs.writable(from)) { delete sh.fs.e[to]; throw new CmdError("mv: cannot move '" + g.rest[0] + "': Permission denied"); }
+        if (!sh.fs.writable(from) || x.keep) { delete sh.fs.e[to]; throw new CmdError("mv: cannot move '" + g.rest[0] + "': Permission denied"); }
         sh.fs.remove(from);
       }
       return "";
@@ -531,7 +532,7 @@
     var game = sh.extraHelp ? Object.keys(sh.extraHelp).map(function (k) { return "  " + sh.extraHelp[k]; }).join("\n") + "\n\n" : "";
     return "Game commands:\n" + game + "Terminal commands you can use here:\n  " +
       Object.keys(C).filter(function (k) { return k !== "help"; }).join("  ") +
-      "\n\nType `man COMMAND` to learn about one, for example `man grep`.\n";
+      "\n\nTo learn about one, type man and its name, for example: man grep\n";
   };
 
   // Real commands this practice terminal doesn't have.
@@ -569,6 +570,12 @@
   Shell.prototype.run = function (line) {
     var self = this, chunks = [], res = { chunks: chunks, clear: false };
     this.lastRun = [];
+    // Phones and some keyboards turn ' and " into curly quotes, which bash doesn't treat as quotes.
+    var straight = line.replace(/[‘’‚‛]/g, "'").replace(/[“”„‟]/g, '"');
+    if (straight !== line) {
+      chunks.push({ text: "Your keyboard typed a curly quote (‘ ’ or “ ”). The terminal needs straight quotes (' or \"), so I switched them for you.", kind: "tip" });
+      line = straight;
+    }
     if (line.trim()) this.history.push(line);
     var tokens;
     try { tokens = tokenize(line); } catch (e) { chunks.push({ text: e.message, kind: "err" }); return res; }

@@ -142,3 +142,38 @@ test("the dataset is the same for every player and has one answer per question",
     assert.ok(!f.missingRinIds.includes(f.duplicateId));
   }
 });
+
+test("files the game needs can't be deleted, and curly quotes still work", () => {
+  const g = new TL.Engine(null);
+  g.exec("ls");
+  assert.equal(out(g, "rm README_from_Sam.txt"), "rm: cannot remove 'README_from_Sam.txt': Permission denied");
+  assert.equal(out(g, "rm -r notes"), "rm: cannot remove 'notes': Permission denied");
+  assert.equal(out(g, "rm notes/my_cheatsheet.txt"), "rm: cannot remove 'notes/my_cheatsheet.txt': Permission denied");
+  assert.match(out(g, "mv notes/my_cheatsheet.txt results"), /Permission denied/);
+  assert.equal(g.fs.get(TL.HOME + "/results/my_cheatsheet.txt"), undefined);
+  assert.equal(out(g, "rm notes/lab_notebook.md"), ""); // the player's own notes can still go
+  const curly = g.exec(`head -n 1 ${S} | tr ‘,’ ‘\\n’ | wc -l`).chunks;
+  assert.equal(curly[0].kind, "tip");
+  assert.equal(curly[1].text, String(g.facts.nColumns));
+  assert.equal(g.shell.history[g.shell.history.length - 1], `head -n 1 ${S} | tr ',' '\\n' | wc -l`);
+  assert.doesNotMatch(out(g, "help"), /`/);
+});
+
+test("each level says how to submit exactly once", () => {
+  const g = new TL.Engine(null);
+  for (const lvl of TL.LEVELS) {
+    const text = lvl.task + " " + g.howToSubmit(lvl);
+    const n = (text.match(/`(answer|check)\b/g) || []).length;
+    assert.ok(lvl.how === "action" ? n === 0 : n === 1, `${lvl.key}: ${n} submit instructions`);
+  }
+});
+
+test("an old save that deleted the notes folder gets it back", () => {
+  const g = new TL.Engine(null);
+  const saved = JSON.parse(JSON.stringify(g.snapshot()));
+  delete saved.files[TL.HOME + "/notes"];
+  delete saved.files[TL.HOME + "/notes/my_cheatsheet.txt"];
+  const h = new TL.Engine(saved);
+  assert.ok(h.fs.isDir(TL.HOME + "/notes"));
+  assert.match(out(h, "cat notes/my_cheatsheet.txt"), /cheat sheet/);
+});
