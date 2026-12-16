@@ -32,7 +32,16 @@ h1, h2 { text-wrap: balance; }
 .level-count { margin: 0 0 var(--cwml-space-1); color: var(--cwml-color-muted); font-size: var(--cwml-font-size-sm); }
 .mission .cwml-page-title { margin-bottom: var(--cwml-space-4); }
 .story p { margin-bottom: var(--cwml-space-3); }
-.task { margin: var(--cwml-space-5) 0; }
+/* The task is what the player acts on, so it sits on its own surface above the story. */
+.task {
+  margin: var(--cwml-space-5) 0;
+  padding: var(--cwml-space-4) var(--cwml-space-4) var(--cwml-space-2);
+  background: var(--cwml-color-aqua-tint);
+  border-radius: var(--cwml-radius-md);
+}
+/* A new level: the task surface starts brighter and settles, so the change is noticed. */
+.task.is-new { animation: task-new 2400ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+@keyframes task-new { from { background-color: var(--cwml-color-aqua); } }
 .task h2 {
   margin: 0 0 var(--cwml-space-2);
   font: 600 var(--cwml-font-size-h4)/var(--cwml-line-height-heading) var(--cwml-font-sans); /* 600: the fallback fonts have no 500 */
@@ -162,8 +171,6 @@ h1, h2 { text-wrap: balance; }
   position: fixed;
   inset: 0;
   z-index: 1000;
-  display: grid;
-  place-items: center;
   pointer-events: none;
   overflow: hidden;
   animation: hc-fade 260ms ease-out both;
@@ -172,7 +179,13 @@ h1, h2 { text-wrap: balance; }
 @keyframes hc-fade { from { opacity: 0; } }
 @keyframes hc-fade-out { to { opacity: 0; } }
 
-.hc-stage { position: relative; display: grid; justify-items: center; text-align: center; padding: var(--cwml-space-4); }
+.hc-stage {
+  position: absolute;
+  left: var(--hc-x, 50%);
+  bottom: var(--cwml-space-4);
+  transform: translateX(-50%);
+  display: grid; justify-items: center; text-align: center; padding: var(--cwml-space-4);
+}
 .hc-figure { position: relative; width: clamp(150px, 30vmin, 210px); }
 .hc-bot {
   display: block; width: 100%; height: auto; overflow: visible;
@@ -251,9 +264,12 @@ h1, h2 { text-wrap: balance; }
 .is-finale .hc-bot .hc-body, .is-finale .hc-bot .hc-head, .is-finale .hc-bot .hc-shadow { animation-iteration-count: 8; }
 .is-finale .hc-bot .hc-arm { animation-iteration-count: 20; }
 
-@media (max-width: 600px) {
-  .hc-bubble { left: 50%; bottom: 100%; transform-origin: 20% 100%; }
-}
+/* One column: a small robot in the top corner, speech bubble to its left,
+   away from the newest terminal lines at the bottom. */
+.is-corner .hc-stage { left: auto; right: var(--cwml-space-2); bottom: auto; top: var(--cwml-space-2); transform: none; padding: var(--cwml-space-2); }
+.is-corner .hc-figure { width: 96px; }
+.is-corner .hc-bubble { left: auto; right: 92%; bottom: auto; top: 18%; font-size: var(--cwml-font-size-sm); transform-origin: 100% 50%; }
+.is-corner .hc-bubble::after { left: auto; right: -9px; bottom: auto; top: calc(50% - 7px); border-width: 2px 2px 0 0; }
 
 /* Reduced motion: the robot simply appears, smiling, with no hopping or confetti. */
 @media (prefers-reduced-motion: reduce) {

@@ -1,6 +1,6 @@
 // Level-up celebration: a little Harvey Cushing robot (head mirror, bow tie,
-// white coat) hops and cheers over the page, with confetti. There's no veil:
-// the page stays visible behind it.
+// white coat) hops and cheers over the mission panel, with confetti, so the
+// terminal's "What you learned" stays readable. There's no veil.
 //
 // It's decoration only. The terminal already announces "Level N
 // complete" to screen readers, so the overlay is aria-hidden, never takes
@@ -17,7 +17,7 @@
     "Clean as a scalpel!",
     "On to the next case!",
     "A fine diagnosis!",
-    "Precise work, doctor!",
+    "Precise work!",
   ];
   var COLORS = ["#00a0ab", "#a2d7db", "#00356b", "#f0b46a", "#286dc0", "#6fd3b2"];
 
@@ -124,6 +124,16 @@
 
     var el = make("div", "hc-overlay" + (opts.finished ? " is-finale" : ""));
     el.setAttribute("aria-hidden", "true");
+    // Stand over the mission panel, where the new task appears, and keep the terminal clear.
+    // In one column (phones) there's no room beside the terminal, so cheer small from the top corner.
+    var panel = document.querySelector(".mission"), term = document.querySelector(".terminal");
+    var r = panel && panel.getBoundingClientRect(), t = term && term.getBoundingClientRect();
+    if (r && t && t.left >= r.right) {
+      var x = Math.min(Math.max(r.left + r.width / 2, 130), window.innerWidth - 130);
+      el.style.setProperty("--hc-x", x.toFixed(0) + "px");
+    } else {
+      el.classList.add("is-corner");
+    }
 
     var stage = make("div", "hc-stage");
     var confetti = make("div", "hc-burst");

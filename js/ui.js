@@ -125,7 +125,19 @@
     render();
     save();
     scrollDown();
-    if (engine.state.level > before && TL.celebrate) {
+    if (engine.state.level > before) newLevel(before);
+  }
+
+  // Mark the change of level: highlight the new task and read it to screen readers.
+  function newLevel(before) {
+    var lvl = engine.current(), box = $("task-box");
+    if (lvl) {
+      box.classList.remove("is-new");
+      void box.offsetWidth; // restart the highlight if two levels pass in a row
+      box.classList.add("is-new");
+      $("announce").textContent = "Level " + (engine.state.level + 1) + ": " + lvl.title + ". Your task: " + lvl.task.replace(/`/g, "");
+    }
+    if (TL.celebrate) {
       TL.celebrate({ level: before + 1, total: engine.levels.length, title: engine.levels[before].title, finished: engine.state.finished });
     }
   }
