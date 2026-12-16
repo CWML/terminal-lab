@@ -1,6 +1,6 @@
 # Track 1 plan: finding your way around
 
-Draft for discussion, 2026-12-15.
+Drafted and agreed 2026-12-15. Decisions are at the end.
 
 Terminal Lab gets two tracks. **Track 1** (new, played first) teaches what a
 terminal is and how to move around and manage files. **Track 2** is the
@@ -85,12 +85,12 @@ The simulated shell already has every command Track 1 needs (`pwd`, `cd`,
 `man`). One gap: `ls -l` shows the same date for every file, so any question about
 which file is newest would need real dates per file first.
 
-## Open questions
+## Decisions (2026-12-15)
 
-1. Is the "first week, before Sam leaves" story right, or should Track 1
-   stand on its own?
-2. Should Track 2 drop "Hello, terminal" completely, or keep a one-command
-   warm-up for people who skip Track 1?
-3. Does file management (levels 7 and 8) belong in Track 1, or in a short
-   track of its own?
-4. One page with a picker, or a separate page for each track?
+1. **Story:** the tracks are linked. Track 1 is the first week in the lab,
+   before Sam leaves, and ends by setting up Track 2.
+2. **Track 2 start:** drop "Hello, terminal". Track 2 starts at "Find the
+   data" and has eight levels.
+3. **File management** stays in Track 1 (levels 7 and 8).
+4. **Layout:** one page with a track picker on the welcome screen, and
+   `?track=1` or `?track=2` links that skip the choice.
