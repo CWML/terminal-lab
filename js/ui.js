@@ -6,6 +6,8 @@
   var KEY = "terminal-lab-v1";
   var $ = function (id) { return document.getElementById(id); };
   var log = $("log"), input = $("cmd"), scroller = $("term-scroll");
+  // One column (phones, narrow windows): the task sits above the terminal.
+  var narrow = window.matchMedia("(max-width: 921.98px)");
 
   function loadSave() { try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; } }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(engine.snapshot())); } catch (e) { /* private mode: play without saving */ } }
@@ -32,9 +34,18 @@
     return e;
   }
 
+  // Plain output, with a line-break chance after each comma so CSV rows wrap between columns.
+  function plain(el, text) {
+    var parts = text.split(",");
+    parts.forEach(function (part, i) {
+      var last = i === parts.length - 1;
+      el.appendChild(document.createTextNode(last ? part : part + ","));
+      if (!last) el.appendChild(document.createElement("wbr"));
+    });
+  }
   function print(text, kind) {
     var line = make("div", "line " + kind);
-    if (kind === "out" || kind === "err") line.textContent = text; else rich(line, text);
+    if (kind === "out" || kind === "err") plain(line, text); else rich(line, text);
     log.appendChild(line);
   }
   function echo(cmd) {
@@ -44,6 +55,13 @@
     log.appendChild(line);
   }
   function scrollDown() { scroller.scrollTop = scroller.scrollHeight; }
+
+  // Put the cursor in the terminal. In one column that would scroll past the
+  // task (and open a phone's keyboard), so start at the level title instead.
+  function focusStart() {
+    if (narrow.matches) { window.scrollTo(0, 0); $("level-title").focus({ preventScroll: true }); }
+    else input.focus();
+  }
 
   function render() {
     var lvl = engine.current(), n = engine.state.level, total = engine.levels.length;
@@ -119,7 +137,8 @@
     } else if (engine.resumed) {
       print("Welcome back! You've finished every level. Press Start over to play again.", "game");
     } else {
-      print("Welcome to Terminal Lab. Your task is in the panel. Type commands on the line below and press Enter. Type `help` any time for a list of commands.", "game");
+      print("Welcome to Terminal Lab. Your task is " + (narrow.matches ? "above the terminal" : "in the panel on the left") +
+        ". Type commands on the line below and press Enter. Type `help` any time for a list of commands.", "game");
     }
     render();
   }
@@ -171,7 +190,11 @@
   });
 
   // ------------------------------------------------------------- buttons
-  $("hint-btn").addEventListener("click", function () { run("hint"); input.focus(); });
+  // The hint also shows under the button, so in one column stay there rather than jumping to the terminal.
+  $("hint-btn").addEventListener("click", function () {
+    run("hint");
+    if (!narrow.matches || $("hint-btn").disabled) input.focus({ preventScroll: narrow.matches });
+  });
 
   var resetArmed = null;
   $("reset-btn").addEventListener("click", function () {
@@ -191,7 +214,7 @@
     try { localStorage.removeItem(KEY); } catch (e) { /* ignore */ }
     engine.reset();
     welcome();
-    input.focus();
+    focusStart();
   });
 
   $("jump-btn").addEventListener("click", function () {
@@ -212,9 +235,9 @@
     $("start-btn").addEventListener("click", function () {
       $("welcome").hidden = true;
       $("game").hidden = false;
-      input.focus();
+      focusStart();
     });
   } else {
-    input.focus();
+    focusStart();
   }
 })();

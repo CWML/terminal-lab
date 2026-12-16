@@ -48,7 +48,7 @@
     <div id="game" class="layout">
       <section class="mission" aria-labelledby="level-title">
         <p class="level-count" id="level-count"></p>
-        <h1 id="level-title" class="cwml-page-title"></h1>
+        <h1 id="level-title" class="cwml-page-title" tabindex="-1"></h1>
         <div id="story" class="story"></div>
 
         <div class="task" id="task-box">
@@ -90,14 +90,16 @@
           <div id="log" class="log" role="log" aria-live="polite" aria-label="Terminal output"></div>
           <form id="cmd-form" class="cmd-line" autocomplete="off">
             <label for="cmd" id="prompt" class="prompt"></label>
-            <input id="cmd" name="cmd" type="text" aria-label="Type a command" autocomplete="off" autocapitalize="off"
+            <input id="cmd" name="cmd" type="text" aria-label="Type a command" autocomplete="off" autocapitalize="off" enterkeyhint="go"
                    autocorrect="off" spellcheck="false" aria-describedby="term-help">
           </form>
         </div>
         </div>
         <p id="term-help" class="term-help">
-          <kbd>Enter</kbd> runs a command. <kbd>Tab</kbd> finishes file names.
-          <kbd>↑</kbd> brings back your last command. To move focus out of the terminal, press <kbd>Tab</kbd> on an empty line, or <kbd>Esc</kbd> and then <kbd>Tab</kbd>.
+          <span class="key-help"><kbd>Enter</kbd> runs a command. <kbd>Tab</kbd> finishes file names.
+          <kbd>↑</kbd> brings back your last command. To move focus out of the terminal, press <kbd>Tab</kbd> on an empty line, or <kbd>Esc</kbd> and then <kbd>Tab</kbd>.</span>
+          <span class="touch-help">Tap the line in the terminal, type a command and tap Go to run it.
+          Type <code>task</code> to see your task again, or <code>history</code> to see what you've typed.</span>
         </p>
       </section>
     </div>
