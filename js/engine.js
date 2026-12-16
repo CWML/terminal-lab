@@ -184,6 +184,8 @@
     if (saved && saved.v === 2 && saved.tracks) return saved;
     var store = { v: 2, track: null, tracks: {} };
     if (saved && saved.v === VERSION && saved.files) {
+      // Track 2 used to start with "Hello, terminal", which moved to Track 1.
+      saved.level = Math.max(0, (saved.level || 0) - 1);
       store.tracks["2"] = saved;
       store.track = 2;
     }

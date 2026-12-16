@@ -11,7 +11,6 @@ const S = "data/" + TL.MAIN_SHEET;
 
 // What a player types to pass each level.
 const SOLUTIONS = {
-  "hello": ["ls"],
   "find-data": ["cat README_from_Sam.txt", "ls data", "answer sample_sheet_FINAL_v3.csv"],
   "peek": [`head -n 1 ${S} | tr ',' '\\n' | wc -l`],
   "count": [`tail -n +2 ${S} | wc -l`],
@@ -55,7 +54,7 @@ test("a full game can be played start to finish with real commands", () => {
 
 test("progress survives a save and reload", () => {
   const g = new TL.Engine(null);
-  for (const key of ["hello", "find-data", "peek", "count", "grep", "tally", "save"]) play(g, key);
+  for (const key of ["find-data", "peek", "count", "grep", "tally", "save"]) play(g, key);
   out(g, "cd results");
   const saved = JSON.parse(JSON.stringify(g.snapshot()));
   assert.ok(JSON.stringify(saved).length < 200000, "save is small enough for localStorage");
@@ -94,7 +93,6 @@ test("near misses get specific feedback", () => {
 
 test("shell matches GNU output formats and errors", () => {
   const g = new TL.Engine(null);
-  g.exec("ls"); // pass level 1 so its message doesn't mix into the output below
   const f = g.facts;
   assert.equal(out(g, "pwd"), "/home/student");
   assert.equal(out(g, `wc -l ${S}`), `${f.nRows + 1} ${S}`);
@@ -161,7 +159,7 @@ test("files the game needs can't be deleted, and curly quotes still work", () =>
 
 test("each level says how to submit exactly once", () => {
   const g = new TL.Engine(null);
-  for (const lvl of TL.LEVELS) {
+  for (const lvl of TL.LEVELS.concat(TL.BASICS_LEVELS)) {
     const text = lvl.task + " " + g.howToSubmit(lvl);
     const n = (text.match(/`(answer|check)\b/g) || []).length;
     assert.ok(lvl.how === "action" ? n === 0 : n === 1, `${lvl.key}: ${n} submit instructions`);
@@ -178,17 +176,15 @@ test("an old save that deleted the notes folder gets it back", () => {
   assert.match(out(h, "cat notes/my_cheatsheet.txt"), /cheat sheet/);
 });
 
-test("recaps credit what the level practised, and level 1 explains unknown words", () => {
+test("recaps credit what the level practised", () => {
   const g = new TL.Engine(null);
-  assert.match(out(g, "hello"), /Type `task` to see what to do/);
-  assert.match(out(g, "answer 3"), /^Nothing to answer on this level\. In the terminal, type `ls`/);
-  g.exec("ls");
-  const recap = play(g, "find-data");
+  play(g, "find-data");
+  const recap = play(g, "peek");
   const [learned, handy] = recap.split("Also handy:");
-  assert.match(learned, /cat FILE/);
-  assert.doesNotMatch(learned, /pwd/);
-  assert.match(handy, /pwd/);
-  assert.match(out(g, "cat notes/my_cheatsheet.txt"), /pwd/); // the cheat sheet keeps both
+  assert.match(learned, /head FILE/);
+  assert.doesNotMatch(learned, /tail FILE/);
+  assert.match(handy, /tail FILE/);
+  assert.match(out(g, "cat notes/my_cheatsheet.txt"), /tail FILE/); // the cheat sheet keeps both
 });
 
 // ---------------------------------------------------------------- Track 1
@@ -270,8 +266,10 @@ test("Track 1 progress survives a save and reload", () => {
 
 test("saves from before Track 1 become Track 2 progress", () => {
   const g = new TL.Engine(null);
-  for (const key of ["hello", "find-data"]) play(g, key);
-  const store = TL.upgradeSave(JSON.parse(JSON.stringify(g.snapshot())));
+  play(g, "find-data");
+  const old = JSON.parse(JSON.stringify(g.snapshot()));
+  old.level = 2; // an old save: "Hello, terminal" and "Find the data" done
+  const store = TL.upgradeSave(old);
   assert.equal(store.v, 2);
   assert.equal(store.track, 2);
   assert.equal(new TL.Engine(store.tracks["2"], 2).current().key, "peek");

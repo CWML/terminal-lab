@@ -1,4 +1,5 @@
-// The levels. Each one teaches a few commands using the sample sheet.
+// Track 2's levels, "Check the sample sheet". Each one teaches a few commands
+// using the sample sheet. Track 1 (js/track1.js) covers the basics first.
 //
 // To add a level, add an object to LEVELS:
 //   how: "action" passes when the player runs a command that action() accepts,
@@ -34,21 +35,6 @@
 
   var LEVELS = [
     {
-      key: "hello",
-      title: "Hello, terminal",
-      how: "action",
-      story: "A terminal is a way to use a computer by typing instead of clicking. You type a command, press Enter, and the computer prints its reply underneath. Researchers use it to handle data files too big or too numerous for a spreadsheet program, and to run work on computing clusters.\n\n" +
-        "The line ending in `$` is the prompt. It shows who you are (`student`), which computer you're on (`lab`) and which folder you're in. `~` is short for your home folder.",
-      task: "In the terminal, type `ls` (short for \"list\") and press Enter. It lists the files and folders in the folder you're in.",
-      hints: [
-        "Click or tap inside the terminal window (the dark box) so the cursor is on its last line, type the two letters `ls` and press the Enter key.",
-        "That's a lowercase L followed by a lowercase S. Commands care about upper and lower case.",
-      ],
-      learned: [["ls", "list the files in this folder"]],
-      note: "Names ending in `/` are folders. The rest are files.",
-      action: function (ran) { return ran.some(function (r) { return r.name === "ls" && r.code === 0; }); },
-    },
-    {
       key: "find-data",
       title: "Find the data",
       how: "answer",
@@ -63,12 +49,6 @@
         ["cat FILE", "print a whole file"],
         ["ls FOLDER", "list what's in another folder"],
         ["Tab key", "finish typing a file name for you"],
-      ],
-      alsoHandy: [
-        ["cd FOLDER", "move into a folder"],
-        ["cd ..", "move up one folder"],
-        ["cd", "go back to your home folder (~)"],
-        ["pwd", "print which folder you're in"],
       ],
       judge: function (f, fs, a) {
         var x = norm(a).replace(/^~\//, "").replace(/^data\//, "");
