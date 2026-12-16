@@ -147,8 +147,9 @@ h1, h2 { text-wrap: balance; }
 .term-help { font-size: var(--cwml-font-size-sm); color: var(--cwml-color-muted); margin: var(--cwml-space-2) 0 0; }
 
 /* ---- Level-up celebration (js/celebrate.js) -------------------------------
-   A Harvey Cushing robot hops and cheers over a soft veil. It never blocks
-   the page: clicks pass through and any key or click sends it away. */
+   A Harvey Cushing robot hops and cheers, with confetti, over the page (no
+   veil). It never blocks the page: clicks pass through and any key or click
+   sends it away. */
 .hc-overlay {
   position: fixed;
   inset: 0;
@@ -157,7 +158,6 @@ h1, h2 { text-wrap: balance; }
   place-items: center;
   pointer-events: none;
   overflow: hidden;
-  background: color-mix(in srgb, var(--cwml-color-bg) 95%, transparent);
   animation: hc-fade 260ms ease-out both;
 }
 .hc-overlay.is-leaving { animation: hc-fade-out 180ms ease-in both; }
@@ -168,6 +168,7 @@ h1, h2 { text-wrap: balance; }
 .hc-figure { position: relative; width: clamp(150px, 30vmin, 210px); }
 .hc-bot {
   display: block; width: 100%; height: auto; overflow: visible;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.18));
   animation: hc-rise 600ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 @keyframes hc-rise { from { opacity: 0; transform: translateY(48px) scale(0.85); } }
@@ -222,22 +223,7 @@ h1, h2 { text-wrap: balance; }
 }
 @keyframes hc-pop { from { opacity: 0; transform: scale(0.6) translateY(8px); } }
 
-.hc-heading {
-  margin: var(--cwml-space-4) 0 var(--cwml-space-1);
-  font: 700 var(--cwml-font-size-h1)/1.15 var(--cwml-font-serif);
-  color: var(--cwml-color-heading);
-  text-wrap: balance;
-  animation: hc-up 500ms 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-.hc-sub {
-  margin: 0;
-  font-size: var(--cwml-font-size-lg);
-  color: var(--cwml-color-muted);
-  animation: hc-up 500ms 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-@keyframes hc-up { from { opacity: 0; transform: translateY(12px); } }
-
-.hc-burst { position: absolute; left: 50%; top: 32%; width: 0; height: 0; }
+.hc-burst { position: absolute; left: 50%; top: 40%; width: 0; height: 0; }
 .hc-confetti {
   position: absolute;
   left: -4px; top: -7px;
@@ -263,6 +249,6 @@ h1, h2 { text-wrap: balance; }
 
 /* Reduced motion: the robot simply appears, smiling, with no hopping or confetti. */
 @media (prefers-reduced-motion: reduce) {
-  .hc-overlay .hc-bot, .hc-overlay .hc-bot *, .hc-bubble, .hc-heading, .hc-sub { animation: none !important; }
+  .hc-overlay .hc-bot, .hc-overlay .hc-bot *, .hc-bubble { animation: none !important; }
   .hc-burst { display: none; }
 }

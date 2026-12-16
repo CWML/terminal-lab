@@ -43,7 +43,7 @@ the sample sheet (a CSV) from the command line.
 | `js/levels.js` | the levels: story, task, hints, what each one teaches, how answers are judged |
 | `js/engine.js` | game state and the game commands (`task`, `hint`, `answer`, `check`, `progress`) |
 | `js/ui.js` | the page: terminal box, mission panel, saving |
-| `js/celebrate.js` | the level-up overlay: a Harvey Cushing robot cheers with confetti (decorative; respects reduced motion) |
+| `js/celebrate.js` | the level-up celebration: a Harvey Cushing robot cheers with confetti over the page (decorative; respects reduced motion) |
 | `tests/game.test.js` | plays every level with real commands and checks shell behaviour |
 
 ## Look and branding

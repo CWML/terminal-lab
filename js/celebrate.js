@@ -1,7 +1,8 @@
 // Level-up celebration: a little Harvey Cushing robot (head mirror, bow tie,
-// white coat) hops and cheers in an overlay, with confetti.
+// white coat) hops and cheers over the page, with confetti. There's no veil:
+// the page stays visible behind it.
 //
-// The overlay is decoration only. The terminal already announces "Level N
+// It's decoration only. The terminal already announces "Level N
 // complete" to screen readers, so the overlay is aria-hidden, never takes
 // focus and lets clicks through. Any key or click dismisses it, and it
 // leaves on its own after a few seconds, so players can keep typing.
@@ -132,14 +133,8 @@
       opts.finished ? "Splendid work, colleague!" : CHEERS[Math.floor(Math.random() * CHEERS.length)]);
     figure.appendChild(bubble);
 
-    var heading = make("p", "hc-heading",
-      opts.finished ? "All " + opts.total + " levels done!" : "Level " + opts.level + " complete!");
-    var sub = make("p", "hc-sub", opts.finished ? "You finished Terminal Lab." : opts.title);
-
     stage.appendChild(confetti);
     stage.appendChild(figure);
-    stage.appendChild(heading);
-    stage.appendChild(sub);
     el.appendChild(stage);
     document.body.appendChild(el);
 
