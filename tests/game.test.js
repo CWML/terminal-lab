@@ -177,3 +177,16 @@ test("an old save that deleted the notes folder gets it back", () => {
   assert.ok(h.fs.isDir(TL.HOME + "/notes"));
   assert.match(out(h, "cat notes/my_cheatsheet.txt"), /cheat sheet/);
 });
+
+test("recaps credit what the level practised, and level 1 explains unknown words", () => {
+  const g = new TL.Engine(null);
+  assert.match(out(g, "hello"), /Type `task` to see what to do/);
+  assert.match(out(g, "answer 3"), /^Nothing to answer on this level\. In the terminal, type `ls`/);
+  g.exec("ls");
+  const recap = play(g, "find-data");
+  const [learned, handy] = recap.split("Also handy:");
+  assert.match(learned, /cat FILE/);
+  assert.doesNotMatch(learned, /pwd/);
+  assert.match(handy, /pwd/);
+  assert.match(out(g, "cat notes/my_cheatsheet.txt"), /pwd/); // the cheat sheet keeps both
+});

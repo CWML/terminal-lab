@@ -58,7 +58,8 @@ h1, h2 { text-wrap: balance; }
 .progress { margin: var(--cwml-space-3) 0 0; padding-left: 1.6rem; }
 .progress li { color: var(--cwml-color-muted); }
 .progress li.done { color: var(--cwml-color-text); }
-.progress li.done::marker { content: "✔  "; color: var(--cwml-color-success-fg); }
+/* Done levels keep their number and gain a tick; screen readers hear "(done)" instead of the tick. */
+.progress li.done::after { content: " ✔"; content: " ✔" / ""; color: var(--cwml-color-success-fg); }
 .progress li.current { color: var(--cwml-color-text); font-weight: 600; }
 .muted { color: var(--cwml-color-muted); }
 .cheat { display: grid; grid-template-columns: max-content 1fr; gap: var(--cwml-space-1) var(--cwml-space-4); margin: var(--cwml-space-3) 0 0; font-size: var(--cwml-font-size-sm); }

@@ -94,6 +94,7 @@
       var lvl = self.current();
       if (/^answer\W/i.test(name)) return "Leave a space after answer, like `answer 12`.";
       if (lvl && lvl.how === "answer") return "If that's your answer, type `answer " + name + "`.";
+      if (lvl) return "That isn't a command this terminal knows. Type `task` to see what to do, or `help` for the list of commands.";
       return null;
     };
   };
@@ -116,7 +117,7 @@
         ? "This level checks a file you make, not a typed answer. When the file is ready, type `check`."
         : lvl.how === "answer"
           ? "This level wants a typed answer. Type `answer` followed by your answer."
-          : "Nothing to " + how + " yet. Just " + lvl.task.charAt(0).toLowerCase() + lvl.task.slice(1);
+          : "Nothing to " + how + " on this level. " + lvl.task;
       return { out: msg, code: 1, kind: "warn" };
     }
     if (how === "answer" && !value.trim()) return { out: "Type your answer after the word answer, like `answer 42`.", code: 1, kind: "warn" };
@@ -126,12 +127,13 @@
   };
 
   Engine.prototype.pass = function (lvl) {
-    var n = this.state.level + 1, width = 0;
-    lvl.learned.forEach(function (l) { width = Math.max(width, l[0].length); });
-    var learned = lvl.learned.map(function (l) { return "  " + l[0].padEnd(width + 3) + l[1]; }).join("\n");
-    this.addToCheatsheet(lvl, learned);
+    var n = this.state.level + 1, width = 0, extra = lvl.alsoHandy || [];
+    lvl.learned.concat(extra).forEach(function (l) { width = Math.max(width, l[0].length); });
+    function rows(list) { return list.map(function (l) { return "  " + l[0].padEnd(width + 3) + l[1]; }).join("\n"); }
+    var learned = rows(lvl.learned), handy = extra.length ? "\n\nAlso handy:\n" + rows(extra) : "";
+    this.addToCheatsheet(lvl, rows(lvl.learned.concat(extra)));
     this.state.level++;
-    var out = "✔ Level " + n + " complete: " + lvl.title + "\n\nWhat you learned:\n" + learned;
+    var out = "✔ Level " + n + " complete: " + lvl.title + "\n\nWhat you learned:\n" + learned + handy;
     if (lvl.note) out += "\n\nGood to know: " + lvl.note;
     if (this.state.level >= this.levels.length) {
       this.state.finished = true;

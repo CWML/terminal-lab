@@ -5,6 +5,9 @@
 //        "answer" passes with `answer VALUE`, judged by judge(facts, fs, value),
 //        "check"  passes with `check`, which looks at a file the player made.
 //   judge returns { ok: true } or { ok: false, msg: "feedback" }.
+//   learned lists what the level's task practises; alsoHandy (optional) lists
+//   related commands the hints mention, shown separately so the recap only
+//   credits what the player used. Both go into the cheat sheet.
 // Text can use `backticks` for commands; blank lines start a new paragraph.
 (function () {
   "use strict";
@@ -36,9 +39,9 @@
       how: "action",
       story: "A terminal is a way to use a computer by typing instead of clicking. You type a command, press Enter, and the computer prints its reply underneath. Researchers use it to handle data files too big or too numerous for a spreadsheet program, and to run work on computing clusters.\n\n" +
         "The line ending in `$` is the prompt. It shows who you are (`student`), which computer you're on (`lab`) and which folder you're in. `~` is short for your home folder.",
-      task: "Click in the terminal, type `ls` (short for \"list\") and press Enter. It lists the files and folders in the folder you're in.",
+      task: "In the terminal, type `ls` (short for \"list\") and press Enter. It lists the files and folders in the folder you're in.",
       hints: [
-        "Click inside the black terminal box so the cursor is there, type the two letters `ls` and press the Enter key.",
+        "Click or tap inside the terminal window (the dark box) so the cursor is on its last line, type the two letters `ls` and press the Enter key.",
         "That's a lowercase L followed by a lowercase S. Commands care about upper and lower case.",
       ],
       learned: [["ls", "list the files in this folder"]],
@@ -59,11 +62,13 @@
       learned: [
         ["cat FILE", "print a whole file"],
         ["ls FOLDER", "list what's in another folder"],
+        ["Tab key", "finish typing a file name for you"],
+      ],
+      alsoHandy: [
         ["cd FOLDER", "move into a folder"],
         ["cd ..", "move up one folder"],
         ["cd", "go back to your home folder (~)"],
         ["pwd", "print which folder you're in"],
-        ["Tab key", "finish typing a file name for you"],
       ],
       judge: function (f, fs, a) {
         var x = norm(a).replace(/^~\//, "").replace(/^data\//, "");
@@ -89,9 +94,11 @@
       learned: [
         ["head FILE", "print the first 10 lines"],
         ["head -n 1 FILE", "print just the first line"],
-        ["tail FILE", "print the last 10 lines"],
         ["A | B", "pipe: send A's output into B"],
         ["tr ',' '\\n'", "turn commas into new lines"],
+      ],
+      alsoHandy: [
+        ["tail FILE", "print the last 10 lines"],
         ["Up arrow", "bring back your last command to edit"],
       ],
       note: "Press the Up arrow key to bring back a command you typed before, then edit it. It saves a lot of typing.",
@@ -141,6 +148,8 @@
       learned: [
         ["grep WORD FILE", "print lines that contain WORD"],
         ["grep -c WORD FILE", "count lines that contain WORD"],
+      ],
+      alsoHandy: [
         ["grep -v WORD FILE", "print lines that DON'T contain WORD"],
         ["grep -i WORD FILE", "ignore upper and lower case"],
       ],
@@ -230,6 +239,8 @@
       ],
       learned: [
         ["uniq -d", "print only repeated lines (use after sort)"],
+      ],
+      alsoHandy: [
         ["grep ID FILE", "find every row for one sample"],
       ],
       note: "`uniq` only notices repeats that sit right next to each other, which is why it nearly always comes after `sort`.",

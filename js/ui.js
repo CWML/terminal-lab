@@ -98,7 +98,7 @@
     var cheat = $("cheat");
     cheat.textContent = "";
     engine.learned().forEach(function (l) {
-      l.learned.forEach(function (pair) {
+      l.learned.concat(l.alsoHandy || []).forEach(function (pair) {
         cheat.appendChild(make("dt")).appendChild(make("code", "", pair[0]));
         cheat.appendChild(make("dd", "", pair[1]));
       });
