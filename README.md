@@ -5,6 +5,8 @@ commands in a (made-up) biomedical research lab. Players open a link and start
 typing. There's nothing to install and no account to create, and progress is
 saved in their browser so they can come back later.
 
+**Play it at <https://cwml.github.io/terminal-lab/>.**
+
 It has two tracks, and the welcome screen lets players pick one. A link ending
 in `?track=1` or `?track=2` skips the choice, for example from a workshop page.
 
@@ -60,7 +62,7 @@ The plan behind the two tracks is in [docs/track-1-plan.md](docs/track-1-plan.md
 
 | File | What it is |
 |------|------------|
-| `css/cwml.css`, `js/cwml-theme.js` | the CWML web style ([CWML/cwml-web-style](https://github.com/CWML/cwml-web-style)) and its dark mode switch, copied unchanged from its `add-dark-mode` branch until that's merged |
+| `css/cwml.css`, `js/cwml-theme.js` | the CWML web style and its dark mode switch, copied unchanged |
 | `css/style.css` | the game's own styles, built on the style's tokens |
 | `js/data.js` | builds Track 2's synthetic study: sample sheets, qPCR files, notes |
 | `js/shell.js` | the simulated bash shell and file system |

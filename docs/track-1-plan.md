@@ -20,7 +20,7 @@ about 25 minutes they can:
 - recover calmly from "No such file or directory" and similar errors
 
 Not in Track 1: system information, permissions and scripting. Those belong
-to the separate unixclass game idea (see the project note), so the two don't
+to a possible separate game based on the CWML unixclass workshop, so the two don't
 overlap.
 
 ## Story
